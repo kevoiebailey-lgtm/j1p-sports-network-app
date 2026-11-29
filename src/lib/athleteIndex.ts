@@ -13,6 +13,8 @@ export interface IndexAthlete {
   results: number;
   wins: number;
   losses: number;
+  publishedRank?: number;
+  publishedWeek?: string;
 }
 
 export interface RankedAthlete extends IndexAthlete {

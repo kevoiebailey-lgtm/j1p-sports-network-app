@@ -313,7 +313,13 @@ export interface UserProfile {
   /** USD. Blank or 0 is a free stream. */
   liveStreamPrice?: number;
   gearVendor?: boolean;
+  /** An admin turns this on before a paid shop appears on the Gear floor. */
+  gearApproved?: boolean;
   gearBoothUntil?: string;
+  indexRank?: number;
+  indexMove?: number | null;
+  indexWeek?: string;
+  indexScore?: number;
   gearListings?: Array<{
     id: string;
     title: string;

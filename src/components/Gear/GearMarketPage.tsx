@@ -19,6 +19,7 @@ interface VendorDoc {
   uid: string;
   name: string;
   boothUntil?: string;
+  approved: boolean;
   listings: GearListing[];
 }
 
@@ -41,7 +42,8 @@ function asListing(value: unknown): GearListing | null {
 
 export const GearMarketPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, profile, updateUserProfile } = useAuth();
+  const { user, profile, role, updateUserProfile } = useAuth();
+  const isAdmin = role === 'admin' || profile?.role === 'admin' || user?.email === 'kevoiebailey@gmail.com';
   const [vendors, setVendors] = useState<VendorDoc[]>([]);
   const [category, setCategory] = useState<'All' | GearCategory>('All');
   const [title, setTitle] = useState('');
@@ -64,6 +66,7 @@ export const GearMarketPage: React.FC = () => {
             uid: docSnap.id,
             name: String(data.displayName || data.brandName || 'Vendor'),
             boothUntil: typeof data.gearBoothUntil === 'string' ? data.gearBoothUntil : '',
+            approved: data.gearApproved === true,
             listings
           };
         }));
@@ -78,6 +81,7 @@ export const GearMarketPage: React.FC = () => {
 
   const cards = useMemo(() => {
     return vendors.flatMap((vendor) => vendor.listings
+      .filter(() => vendor.approved)
       .filter((listing) => listingIsLive(vendor.boothUntil, listing))
       .filter((listing) => category === 'All' || listing.category === category)
       .map((listing) => ({ vendor, listing })));
@@ -160,7 +164,7 @@ export const GearMarketPage: React.FC = () => {
         <p className="text-[11px] uppercase tracking-[0.16em] text-[#568BDD] font-semibold">Just1Play</p>
         <h1 className="text-xl font-semibold text-white">Gear</h1>
         <p className="text-sm text-[#9AA6BD] max-w-2xl">
-          Uniforms, equipment, sneakers, and custom work. A booth is ${GEAR_BOOTH_PRICE} for 30 days. One listing is ${GEAR_LISTING_PRICE} for 30 days. Photos upload here. Videos stay as links.
+          Uniforms, equipment, sneakers, and custom work. A booth is ${GEAR_BOOTH_PRICE} for 30 days. One listing is ${GEAR_LISTING_PRICE} for 30 days. A shop appears after the fee is paid and an admin approves it. Photos upload here. Videos stay as links.
         </p>
       </header>
 
@@ -228,6 +232,27 @@ export const GearMarketPage: React.FC = () => {
           {saving ? 'Saving…' : 'Save listing'}
         </button>
       </form>
+
+      {isAdmin && vendors.length > 0 && (
+        <div className="space-y-2">
+          <h2 className="text-sm font-semibold text-white">Shops</h2>
+          {vendors.map((vendor) => (
+            <div key={vendor.uid} className="flex items-center justify-between gap-3 rounded-xl bg-[#101722] border border-white/10 px-3 py-2">
+              <div>
+                <div className="text-sm text-white">{vendor.name}</div>
+                <div className="text-[11px] text-[#9AA6BD]">{vendor.approved ? 'Approved' : 'Waiting'} · {vendor.listings.length} listings</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => db && updateDoc(doc(db, 'users', vendor.uid), { gearApproved: !vendor.approved })}
+                className="px-3 py-2 rounded-xl bg-[#568BDD] text-[#07101C] text-xs font-semibold cursor-pointer"
+              >
+                {vendor.approved ? 'Hide shop' : 'Approve shop'}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {user && myListings.length > 0 && (
         <div className="space-y-2">

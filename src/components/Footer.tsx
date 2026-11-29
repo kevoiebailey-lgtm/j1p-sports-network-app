@@ -19,6 +19,7 @@ import {
   Phone
 } from 'lucide-react';
 import { BrandLogo } from './Common/BrandLogo';
+import { NetworkLinks } from './Layout/NetworkLinks';
 import { CostCalculatorModal } from './Common/CostCalculatorModal';
 import { useAuth } from '../context/AuthContext';
 import { MainTab } from '../types';
@@ -282,34 +283,7 @@ export const Footer: React.FC<FooterProps> = ({
             </ul>
           </div>
 
-          {/* Network partners */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider text-[#568BDD] font-mono">
-              NETWORK
-            </h4>
-            <ul className="space-y-2.5 font-medium text-slate-300">
-              <li>
-                <a href="https://tv.varsity.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#568BDD] transition-colors inline-flex items-center gap-1.5">
-                  Varsity TV <ExternalLink className="w-3 h-3" />
-                </a>
-              </li>
-              <li>
-                <a href="https://www.varsity.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#568BDD] transition-colors inline-flex items-center gap-1.5">
-                  Varsity Universe <ExternalLink className="w-3 h-3" />
-                </a>
-              </li>
-              <li>
-                <a href="https://usacheer.org" target="_blank" rel="noopener noreferrer" className="hover:text-[#568BDD] transition-colors inline-flex items-center gap-1.5">
-                  USA Cheer <ExternalLink className="w-3 h-3" />
-                </a>
-              </li>
-              <li>
-                <a href="https://www.nfhs.org" target="_blank" rel="noopener noreferrer" className="hover:text-[#568BDD] transition-colors inline-flex items-center gap-1.5">
-                  NFHS <ExternalLink className="w-3 h-3" />
-                </a>
-              </li>
-            </ul>
-          </div>
+          <NetworkLinks />
 
           {/* Column 3: Legal & Verification */}
           <div className="space-y-3">

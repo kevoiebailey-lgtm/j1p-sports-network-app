@@ -379,6 +379,15 @@ export const SportsProfilePage: React.FC = () => {
           }}
         />
 
+        {Number(profile.indexRank) > 0 && (
+          <p className="text-sm text-[#9AA6BD]">
+            Index #{profile.indexRank}
+            {profile.sport ? ` · ${profile.sport}` : ''}
+            {profile.gradYear ? ` · ${profile.gradYear}` : ''}
+            {typeof profile.indexMove === 'number' ? ` · ${profile.indexMove > 0 ? `+${profile.indexMove}` : profile.indexMove} this week` : ''}
+          </p>
+        )}
+
         <GoLiveBar
           profile={profile}
           canControl={Boolean(user && user.uid === profile.uid)}

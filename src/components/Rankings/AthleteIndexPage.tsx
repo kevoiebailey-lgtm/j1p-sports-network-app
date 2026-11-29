@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
+import { useAuth } from '../../context/AuthContext';
 import { isQuotaError, markFirestoreQuotaExceeded } from '../../lib/firestoreQuotaGuard';
 import {
   IndexAthlete,
@@ -46,15 +47,21 @@ function toAthlete(id: string, data: Record<string, unknown>): IndexAthlete {
     saves: numberField(data, ['scoutSaves', 'watchlistCount', 'saveCount']),
     results: played > 0 ? (wins / played) * 100 : 0,
     wins,
-    losses
+    losses,
+    publishedRank: numberField(data, ['indexRank']) || undefined,
+    publishedWeek: typeof data.indexWeek === 'string' ? data.indexWeek : undefined
   };
 }
 
 export const AthleteIndexPage: React.FC = () => {
+  const { user, profile, role } = useAuth();
+  const isAdmin = role === 'admin' || profile?.role === 'admin' || user?.email === 'kevoiebailey@gmail.com';
   const [athletes, setAthletes] = useState<IndexAthlete[]>([]);
   const [sport, setSport] = useState('All');
   const [level, setLevel] = useState<'All' | IndexLevel>('All');
   const [loading, setLoading] = useState(true);
+  const [publishing, setPublishing] = useState(false);
+  const [publishNote, setPublishNote] = useState('');
 
   useEffect(() => {
     if (!db) {
@@ -78,8 +85,40 @@ export const AthleteIndexPage: React.FC = () => {
   const currentWeek = weekKey();
   const ranked = useMemo(() => {
     const previous = readPreviousRanks(typeof localStorage === 'undefined' ? null : localStorage, currentWeek);
+    athletes.forEach((athlete) => {
+      if (athlete.publishedWeek && athlete.publishedWeek < currentWeek && athlete.publishedRank) {
+        previous[athlete.id] = athlete.publishedRank;
+      }
+    });
     return rankAthletes(athletes, previous);
   }, [athletes, currentWeek]);
+
+  const publishWeek = async () => {
+    if (!db || ranked.length === 0) {
+      setPublishNote('No athletes have a score to publish.');
+      return;
+    }
+    setPublishing(true);
+    setPublishNote('');
+    let saved = 0;
+    try {
+      for (const athlete of ranked) {
+        await updateDoc(doc(db, 'users', athlete.id), {
+          indexRank: athlete.rank,
+          indexMove: athlete.move,
+          indexWeek: currentWeek,
+          indexScore: athlete.index
+        });
+        saved += 1;
+      }
+      setPublishNote(`Published ${saved} athletes for ${currentWeek}.`);
+    } catch (error) {
+      console.warn('Index publish failed:', error);
+      setPublishNote(saved > 0 ? `Published ${saved} athletes, then the write stopped.` : 'The index could not be published.');
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   useEffect(() => {
     if (ranked.length === 0) return;
@@ -99,8 +138,16 @@ export const AthleteIndexPage: React.FC = () => {
         <p className="text-[11px] uppercase tracking-[0.16em] text-[#568BDD] font-semibold">Just1Play Index</p>
         <h1 className="text-xl font-semibold text-white">Athlete rankings</h1>
         <p className="text-sm text-[#9AA6BD] max-w-2xl">
-          Ranked inside one sport, one graduation year, and one level. 40% verified combine, 25% film views capped at 500, 20% scout saves, 15% event results. The move is against the rank stored earlier this season on this device.
+          Ranked inside one sport, one graduation year, and one level. 40% verified combine, 25% film views capped at 500, 20% scout saves, 15% event results. The move is against the last published index. Until a week is published, it uses the rank stored on this device.
         </p>
+        {isAdmin && (
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            <button type="button" onClick={publishWeek} disabled={publishing} className="px-3 py-2 rounded-xl bg-[#568BDD] text-[#07101C] text-xs font-semibold cursor-pointer disabled:opacity-60">
+              {publishing ? 'Publishing…' : 'Publish this week'}
+            </button>
+            {publishNote && <span className="text-xs text-[#9AA6BD]">{publishNote}</span>}
+          </div>
+        )}
       </header>
 
       <div className="flex flex-wrap gap-1.5">
