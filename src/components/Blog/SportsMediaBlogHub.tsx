@@ -25,6 +25,7 @@ import { db } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { BlogPost, BlogCategory } from './BlogTypes';
 import { CreateBlogModal } from './CreateBlogModal';
+import { BlogDesk } from './BlogDesk';
 
 export interface SportsMediaBlogHubProps {
   onSelectArticle?: (post: BlogPost) => void;
@@ -359,6 +360,10 @@ export const SportsMediaBlogHub: React.FC<SportsMediaBlogHubProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {!loading && selectedCategory === 'All' && !searchQuery && (
+        <BlogDesk articles={articles} featuredId={featuredArticle?.id} onOpen={handleArticleClick} />
       )}
 
       {/* 3. ARTICLES BENTO GRID */}

@@ -24,7 +24,8 @@ import {
   Shield,
   ChevronDown,
   ChevronUp,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Shirt
 } from 'lucide-react';
 import { useAuthRole } from '../../hooks/useAuthRole';
 import { useUnreadDirectMessages } from '../../hooks/useUnreadDirectMessages';
@@ -196,6 +197,17 @@ export const AppMatrixDrawer: React.FC<AppMatrixDrawerProps> = ({ isOpen, onClos
           borderGlow: 'hover:border-[#00B8D4] hover:shadow-[0_0_20px_rgba(0,184,212,0.25)]'
         },
         {
+          id: 'rankings',
+          title: 'Just1Play Index',
+          subtitle: 'Athlete rank by sport, class, and level',
+          path: '/rankings',
+          badge: 'INDEX',
+          badgeColor: 'bg-[#568BDD]/20 text-[#568BDD] border-[#568BDD]/40',
+          icon: Trophy,
+          iconColor: 'text-[#568BDD]',
+          borderGlow: 'hover:border-[#568BDD]'
+        },
+        {
           id: 'combine',
           title: 'Combine Laser Leaderboard',
           subtitle: '40-Yd Laser Times, Pro Shuttle & Athletic Index',
@@ -305,6 +317,17 @@ export const AppMatrixDrawer: React.FC<AppMatrixDrawerProps> = ({ isOpen, onClos
           badge: 'EDITORIAL',
           badgeColor: 'bg-[#FF6A00]/20 text-[#FF6A00] border-[#FF6A00]/40',
           icon: Trophy,
+          iconColor: 'text-[#FF6A00] drop-shadow-[0_0_8px_rgba(255,106,0,0.6)]',
+          borderGlow: 'hover:border-[#FF6A00] hover:shadow-[0_0_20px_rgba(255,106,0,0.25)]'
+        },
+        {
+          id: 'gear',
+          title: 'Gear',
+          subtitle: 'Uniforms, equipment, sneakers, and custom vendors',
+          path: '/gear',
+          badge: 'MARKET',
+          badgeColor: 'bg-[#FF6A00]/20 text-[#FF6A00] border-[#FF6A00]/40',
+          icon: Shirt,
           iconColor: 'text-[#FF6A00] drop-shadow-[0_0_8px_rgba(255,106,0,0.6)]',
           borderGlow: 'hover:border-[#FF6A00] hover:shadow-[0_0_20px_rgba(255,106,0,0.25)]'
         },

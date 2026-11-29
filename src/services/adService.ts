@@ -1,6 +1,8 @@
 import { 
   collection, 
   doc, 
+  getDoc,
+  getDocs,
   setDoc, 
   updateDoc, 
   increment, 
@@ -10,7 +12,7 @@ import {
   addDoc 
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { AdCampaign, AdPlacementPosition } from '../types/ad';
+import { AdCampaign, AdPlacementPosition, isPartnerPlacement } from '../types/ad';
 import { firestoreCacheService } from './firestoreCacheService';
 
 // House Default / Demo Ads so ad slots always display appealing sponsor opportunities
@@ -168,7 +170,50 @@ class AdService {
     return this.getLocalAds(position);
   }
 
+  /**
+   * One live creative for a Partner slot. House ads and other placements stay out.
+   */
+  async getPartnerCreative(position: AdPlacementPosition): Promise<AdCampaign | null> {
+    if (!isPartnerPlacement(position) || !db) return null;
+    try {
+      const snap = await firestoreCacheService.getDocsCached(
+        query(
+          collection(db, 'adCampaigns'),
+          where('status', '==', 'active'),
+          where('placementPosition', '==', position),
+          limit(25)
+        ),
+        `ad_campaigns_partner_${position}`,
+        { strategy: 'stale-while-revalidate', ttlMs: 5 * 60 * 1000 }
+      );
+      const live = snap.docs
+        .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as AdCampaign))
+        .filter((ad) => this.isAdWithinSchedule(ad))
+        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      return live[0] || null;
+    } catch (err) {
+      console.warn('Partner slot fetch skipped:', err);
+      return null;
+    }
+  }
+
+  private async pauseOtherPartnerCreatives(position: AdPlacementPosition, keepId: string) {
+    if (!isPartnerPlacement(position) || !db) return;
+    const snap = await getDocs(query(
+      collection(db, 'adCampaigns'),
+      where('status', '==', 'active'),
+      where('placementPosition', '==', position),
+      limit(25)
+    ));
+    await Promise.all(
+      snap.docs
+        .filter((docSnap) => docSnap.id !== keepId)
+        .map((docSnap) => updateDoc(docSnap.ref, { status: 'paused' }))
+    );
+  }
+
   private getLocalAds(position?: AdPlacementPosition): AdCampaign[] {
+    if (position && isPartnerPlacement(position)) return [];
     const activeAndScheduled = this.localAds.filter(a => this.isAdWithinSchedule(a));
     if (!position) return activeAndScheduled;
     const matched = activeAndScheduled.filter(a => a.placementPosition === position);
@@ -207,6 +252,9 @@ class AdService {
     try {
       const docRef = await addDoc(collection(db, 'adCampaigns'), newAd);
       newAd.id = docRef.id;
+      if (newAd.status === 'active') {
+        await this.pauseOtherPartnerCreatives(newAd.placementPosition, newAd.id);
+      }
     } catch (err) {
       console.warn('Saving ad campaign locally due to Firestore quota/error:', err);
       this.localAds.unshift(newAd);
@@ -218,6 +266,11 @@ class AdService {
     try {
       const docRef = doc(db, 'adCampaigns', id);
       await updateDoc(docRef, { status });
+      if (status === 'active') {
+        const snap = await getDoc(docRef);
+        const position = snap.data()?.placementPosition as AdPlacementPosition | undefined;
+        if (position) await this.pauseOtherPartnerCreatives(position, id);
+      }
     } catch (err) {
       console.warn('Updating campaign status locally:', err);
       const local = this.localAds.find(a => a.id === id);

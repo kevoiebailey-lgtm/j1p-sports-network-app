@@ -55,6 +55,9 @@ const EventsHubView = lazyWithRetry(() => import('./components/RoleViews/Univers
 const CombineLeaderboardView = lazyWithRetry(() => import('./components/Combine/CombineLeaderboardView').then(m => ({ default: m.CombineLeaderboardView })));
 const BlogHubPage = lazyWithRetry(() => import('./components/Blog/BlogHubPage').then(m => ({ default: m.BlogHubPage })));
 const LegalPage = lazyWithRetry(() => import('./components/Legal/LegalPage').then(m => ({ default: m.LegalPage })));
+const ScoresPage = lazyWithRetry(() => import('./components/Scores/ScoresPage').then(m => ({ default: m.ScoresPage })));
+const AthleteIndexPage = lazyWithRetry(() => import('./components/Rankings/AthleteIndexPage').then(m => ({ default: m.AthleteIndexPage })));
+const GearMarketPage = lazyWithRetry(() => import('./components/Gear/GearMarketPage').then(m => ({ default: m.GearMarketPage })));
 const BlogDetailPage = lazyWithRetry(() => import('./components/Blog/BlogDetailPage').then(m => ({ default: m.BlogDetailPage })));
 const FaqHelpCenterView = lazyWithRetry(() => import('./components/RoleViews/Universal/FaqHelpCenterView').then(m => ({ default: m.FaqHelpCenterView })));
 const MemberDirectoryView = lazyWithRetry(() => import('./components/Community/MemberDirectoryView').then(m => ({ default: m.MemberDirectoryView })));
@@ -315,6 +318,9 @@ function MainAppShell() {
                 <Route path="/camps" element={<EventsHubView />} />
                 <Route path="/combines" element={<EventsHubView />} />
 
+                <Route path="/scores" element={<ScoresPage />} />
+                <Route path="/rankings" element={<AthleteIndexPage />} />
+                <Route path="/gear" element={<GearMarketPage />} />
                 <Route path="/tournaments" element={<TournamentCenterView />} />
                 <Route path="/tournaments/:tournamentId" element={<TournamentCenterView />} />
                 <Route path="/tournament-center" element={<TournamentCenterView />} />
@@ -440,7 +446,6 @@ function MainAppShell() {
                 <Route path="/purchases" element={<Navigate to="/profile?tab=locker" replace />} />
                 <Route path="/media-locker" element={<Navigate to="/profile?tab=locker" replace />} />
                 <Route path="/community" element={<LockerRoomView />} />
-                <Route path="/scores" element={<TournamentCenterView />} />
                 <Route path="/scouting" element={<Navigate to="/dashboard/scout" replace />} />
                 <Route path="/scout" element={<Navigate to="/dashboard/scout" replace />} />
                 <Route path="/leaderboard" element={<Navigate to="/combine" replace />} />

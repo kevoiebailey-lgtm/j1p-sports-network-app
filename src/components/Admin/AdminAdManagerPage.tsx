@@ -22,7 +22,7 @@ import {
   Images,
   Trash2
 } from 'lucide-react';
-import { AdCampaign } from '../../types/ad';
+import { AdCampaign, PARTNER_PLACEMENTS, isPartnerPlacement } from '../../types/ad';
 import { adService, getAdScheduleStatus } from '../../services/adService';
 import { AdVisualPlacementPreviewModal } from './AdVisualPlacementPreviewModal';
 import { AdPerformanceChart } from './AdPerformanceChart';
@@ -45,7 +45,7 @@ export const AdminAdManagerPage: React.FC = () => {
   const [newImage, setNewImage] = useState('https://images.unsplash.com/photo-1517649763962-0c623266010b?w=800&auto=format&fit=crop&q=80');
   const [newAdditionalImages, setNewAdditionalImages] = useState<string[]>([]);
   const [newEnableRandomRotation, setNewEnableRandomRotation] = useState<boolean>(true);
-  const [newPosition, setNewPosition] = useState<any>('header-leaderboard');
+  const [newPosition, setNewPosition] = useState<any>('scores-mosaic');
   const [newBudget, setNewBudget] = useState(500);
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
   const [endDate, setEndDate] = useState(new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]);
@@ -181,7 +181,7 @@ export const AdminAdManagerPage: React.FC = () => {
       additionalImages: newAdditionalImages,
       enableRandomRotation: newEnableRandomRotation,
       placementPosition: newPosition,
-      format: newPosition.includes('sidebar') ? 'rectangle' : 'leaderboard',
+      format: isPartnerPlacement(newPosition) ? 'native' : newPosition.includes('sidebar') ? 'rectangle' : 'leaderboard',
       status: 'active',
       startDate: startDate,
       endDate: endDate,
@@ -267,7 +267,7 @@ export const AdminAdManagerPage: React.FC = () => {
               imageUrl: newImage,
               additionalImages: newAdditionalImages,
               enableRandomRotation: newEnableRandomRotation,
-              placementPosition: newPosition || 'header-leaderboard',
+              placementPosition: newPosition || 'scores-mosaic',
               websiteUrl: newUrl
             })}
             className="px-4 py-2.5 rounded-xl bg-slate-700/10 hover:bg-[#E5B868]/20 border border-cyan-500/30 text-slate-300 font-mono font-bold text-xs uppercase flex items-center gap-2 cursor-pointer transition-colors"
@@ -606,11 +606,15 @@ export const AdminAdManagerPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-[10px] font-bold uppercase text-slate-300 font-mono">Target Page Placement</label>
+                  <p className="text-[10px] text-slate-400 mb-1">Partner slots show one live creative. Starting another live campaign in the same slot pauses the previous one.</p>
                   <select
                     value={newPosition}
                     onChange={(e) => setNewPosition(e.target.value)}
                     className="w-full px-3 py-2 bg-black border border-white/15 rounded-xl text-xs text-white"
                   >
+                    {PARTNER_PLACEMENTS.map((slot) => (
+                      <option key={slot.value} value={slot.value}>{slot.label}</option>
+                    ))}
                     <option value="header-leaderboard">Header Leaderboard (Global)</option>
                     <option value="home-feed">Home Social Feed (Native Card)</option>
                     <option value="tournament-bracket">Tournament Brackets Header</option>
@@ -854,6 +858,9 @@ export const AdminAdManagerPage: React.FC = () => {
                     onChange={(e) => setEditingAd({ ...editingAd, placementPosition: e.target.value as any })}
                     className="w-full px-3 py-2 bg-black border border-white/15 rounded-xl text-xs text-white"
                   >
+                    {PARTNER_PLACEMENTS.map((slot) => (
+                      <option key={slot.value} value={slot.value}>{slot.label}</option>
+                    ))}
                     <option value="header-leaderboard">Header Leaderboard</option>
                     <option value="home-feed">Home Feed Native</option>
                     <option value="tournament-bracket">Tournament Brackets</option>

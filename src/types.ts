@@ -306,6 +306,30 @@ export interface UserProfile {
   mediaUrls: VideoHighlight[];
   highlightUrls?: string[];
   featuredHighlightUrl?: string;
+  /** External Hudl, YouTube, TikTok, Vimeo, or Instagram link. Never a raw video file. */
+  liveStreamUrl?: string;
+  liveStreamActive?: boolean;
+  liveStreamTitle?: string;
+  /** USD. Blank or 0 is a free stream. */
+  liveStreamPrice?: number;
+  gearVendor?: boolean;
+  /** An admin turns this on before a paid shop appears on the Gear floor. */
+  gearApproved?: boolean;
+  gearBoothUntil?: string;
+  indexRank?: number;
+  indexMove?: number | null;
+  indexWeek?: string;
+  indexScore?: number;
+  gearListings?: Array<{
+    id: string;
+    title: string;
+    category: string;
+    price: number;
+    imageUrl: string;
+    videoUrl: string;
+    feePlan: 'booth' | 'listing';
+    paidUntil: string;
+  }>;
   featuredHighlightTitle?: string;
   gameLogs?: GameStatEntry[];
   bookmarkedAthleteIds?: string[];

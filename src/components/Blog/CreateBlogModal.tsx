@@ -100,6 +100,7 @@ export const CreateBlogModal: React.FC<CreateBlogModalProps> = ({
   const [summary, setSummary] = useState('');
   const [content, setContent] = useState('');
   const [isFeatured, setIsFeatured] = useState(false);
+  const [isBreaking, setIsBreaking] = useState(false);
 
   // Status & Feedback State
   const [submitting, setSubmitting] = useState(false);
@@ -241,6 +242,7 @@ export const CreateBlogModal: React.FC<CreateBlogModalProps> = ({
       isPublished: status === 'published',
       status: status,
       isFeatured: Boolean(isFeatured),
+      isBreaking: Boolean(isBreaking),
       likesCount: 0,
       tags: [category || 'Tournament Highlights'],
       createdAt: createdTimestamp,
@@ -611,6 +613,20 @@ export const CreateBlogModal: React.FC<CreateBlogModalProps> = ({
               placeholder="Write your in-depth sports article, recap breakdown, or recruiting guide here...&#10;&#10;Use markdown like:&#10;### Top Standout Quarterbacks&#10;* **Player Name**: Explosive release and pocket presence...&#10;> 'Elite arm talent and 4.4 speed' — Recruiter"
               className="w-full p-4 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#00B8D4] leading-relaxed transition-all font-mono"
             />
+          </div>
+
+          <div className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <span className="text-xs font-black uppercase text-white">Mark as breaking</span>
+              <p className="text-[11px] text-zinc-400">Puts this story in the Breaking rail on the blog desk.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsBreaking(!isBreaking)}
+              className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer ${isBreaking ? 'bg-[#FF6A00]' : 'bg-zinc-800 border border-zinc-700'}`}
+            >
+              <span className={`w-5 h-5 rounded-full bg-white absolute top-0.5 transition-transform ${isBreaking ? 'right-0.5' : 'left-0.5'}`} />
+            </button>
           </div>
 
           {/* 6. FEATURED BANNER TOGGLE */}
