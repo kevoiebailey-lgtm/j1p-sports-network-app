@@ -196,6 +196,17 @@ export const AppMatrixDrawer: React.FC<AppMatrixDrawerProps> = ({ isOpen, onClos
           borderGlow: 'hover:border-[#00B8D4] hover:shadow-[0_0_20px_rgba(0,184,212,0.25)]'
         },
         {
+          id: 'rankings',
+          title: 'Just1Play Index',
+          subtitle: 'Athlete rank by sport, class, and level',
+          path: '/rankings',
+          badge: 'INDEX',
+          badgeColor: 'bg-[#568BDD]/20 text-[#568BDD] border-[#568BDD]/40',
+          icon: Trophy,
+          iconColor: 'text-[#568BDD]',
+          borderGlow: 'hover:border-[#568BDD]'
+        },
+        {
           id: 'combine',
           title: 'Combine Laser Leaderboard',
           subtitle: '40-Yd Laser Times, Pro Shuttle & Athletic Index',

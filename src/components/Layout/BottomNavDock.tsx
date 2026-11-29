@@ -78,14 +78,14 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({ className = '' }) 
   const isGalleryActive = pathname.startsWith('/gallery') || pathname.startsWith('/media') || pathname.startsWith('/studio') || pathname.startsWith('/vault');
   const isMatrixActive = matrixOpen || pathname.startsWith('/athletes') || pathname.startsWith('/recruit-matrix') || pathname.startsWith('/matrix');
   const isHomeActive = pathname === '/' || pathname.startsWith('/dashboard') || pathname.startsWith('/hub');
-  const isScoresActive = pathname.startsWith('/tournament');
+  const isScoresActive = pathname.startsWith('/scores') || pathname.startsWith('/tournament');
   const isScoutingActive = pathname.startsWith('/athletes') || pathname.startsWith('/combine') || pathname.startsWith('/cheer') || pathname.startsWith('/matrix') || pathname.startsWith('/recruit');
   const isFeedsActive = isWallActive;
   const isEventsActive = pathname.startsWith('/event');
 
   const mobileTabs = [
     { id: 'home', label: 'Home', aria: 'Home', icon: Home, active: isHomeActive, onClick: () => navigate('/') },
-    { id: 'scores', label: 'Scores', aria: 'Scores', icon: Trophy, active: isScoresActive, onClick: () => navigate('/tournaments') },
+    { id: 'scores', label: 'Scores', aria: 'Scores', icon: Trophy, active: isScoresActive, onClick: () => navigate('/scores') },
     { id: 'scouting', label: 'Scouting', aria: 'Scouting', icon: Crosshair, active: isScoutingActive, onClick: () => navigate('/athletes') },
     { id: 'feeds', label: 'Feeds', aria: 'Feeds', icon: Flame, active: isFeedsActive, onClick: () => navigate('/wall') },
     { id: 'events', label: 'Events', aria: 'Events', icon: Calendar, active: isEventsActive, onClick: () => navigate('/events') },

@@ -23,6 +23,7 @@ export interface BlogPost {
   isPublished?: boolean;
   status?: string;
   isFeatured?: boolean;
+  isBreaking?: boolean;
   tags?: string[];
   createdAt: string;
   updatedAt?: string;
