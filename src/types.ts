@@ -310,6 +310,20 @@ export interface UserProfile {
   liveStreamUrl?: string;
   liveStreamActive?: boolean;
   liveStreamTitle?: string;
+  /** USD. Blank or 0 is a free stream. */
+  liveStreamPrice?: number;
+  gearVendor?: boolean;
+  gearBoothUntil?: string;
+  gearListings?: Array<{
+    id: string;
+    title: string;
+    category: string;
+    price: number;
+    imageUrl: string;
+    videoUrl: string;
+    feePlan: 'booth' | 'listing';
+    paidUntil: string;
+  }>;
   featuredHighlightTitle?: string;
   gameLogs?: GameStatEntry[];
   bookmarkedAthleteIds?: string[];

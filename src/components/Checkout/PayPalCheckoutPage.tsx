@@ -18,7 +18,7 @@ import {
   Camera,
   Layers
 } from "lucide-react";
-import { doc, setDoc, updateDoc, increment, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, increment, serverTimestamp } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { useAuth } from "../../context/AuthContext";
 import { paypalService } from "../../services/paypalService";
@@ -26,6 +26,7 @@ import { fcmService } from "../../services/fcmService";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { getPayPalClientId, PayPalErrorBoundary } from "../../app/providers";
 import { fulfillPayPalTournamentPayment } from "../../services/eventPipelineService";
+import { termEnd } from "../../lib/gearMarket";
 
 export const PayPalCheckoutPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -34,6 +35,8 @@ export const PayPalCheckoutPage: React.FC = () => {
 
   const orderIdParam = searchParams.get("orderId") || searchParams.get("sessionId") || searchParams.get("session_id") || `ORDER-PAYPAL-${Date.now()}`;
   const checkoutType = searchParams.get("type") || (searchParams.get("tierId") ? "subscription" : searchParams.get("creatorId") || searchParams.get("creatorPayout") ? "creator_media" : searchParams.get("mediaId") ? "media" : "tournament_registration");
+  const isStreamTicket = checkoutType === "stream_ticket";
+  const isGearFee = checkoutType === "gear_booth" || checkoutType === "gear_listing";
   const tierId = searchParams.get("tierId") || "athlete";
   const planName = searchParams.get("planName") || (tierId === "director" ? "Tournament Director Enterprise" : tierId === "recruiter" ? "College Coach All-Access" : "Athlete NIL Pro");
   const billingCycle = searchParams.get("billingCycle") || "monthly";
@@ -41,6 +44,7 @@ export const PayPalCheckoutPage: React.FC = () => {
   const mediaTitle = searchParams.get("mediaTitle") || searchParams.get("title") || "High-Resolution 4K Media Asset";
   const mediaType = searchParams.get("mediaType") || "single_photo"; // 'single_photo' or 'full_pass'
   const creatorId = searchParams.get("creatorId") || searchParams.get("photographerId") || "";
+  const listingId = searchParams.get("listingId") || "";
   const creatorName = searchParams.get("creatorName") || searchParams.get("photographerName") || "Official Creator";
   const creatorPayPalEmail = searchParams.get("creatorPayPalEmail") || searchParams.get("paypalEmail") || "";
   const splitPercentParam = parseFloat(searchParams.get("platformFeePercent") || searchParams.get("platformCut") || "15"); // Default 15% platform cut
@@ -54,20 +58,26 @@ export const PayPalCheckoutPage: React.FC = () => {
   const successUrlParam = searchParams.get("successUrl");
   const cancelUrlParam = searchParams.get("cancelUrl");
 
-  const totalAmount = parseFloat(rawAmount) || 50.0;
+  const quotedAmount = parseFloat(searchParams.get("amount") || "");
+  const totalAmount = (isStreamTicket || isGearFee)
+    ? (Number.isFinite(quotedAmount) ? quotedAmount : 0)
+    : (parseFloat(rawAmount) || 50.0);
   
   // Dynamic split calculation:
   // - subscriptions: 0 platform fee (100% platform)
-  // - creator_media / media: Platform gets splitPercentParam (e.g. 15%), Creator receives remaining 85%
+  // - creator_media / media / stream tickets: Platform gets splitPercentParam (e.g. 15%), Creator receives the rest
+  // - gear booth and listing fees stay with Just1Play
   // - tournament_registration: Flat $25.00 platform fee, Director receives remainder
-  const isCreatorMedia = checkoutType === 'creator_media' || (checkoutType === 'media' && !!creatorId);
-  const platformFee = checkoutType === 'subscription' 
-    ? 0.0 
-    : isCreatorMedia 
-      ? Math.round(totalAmount * (splitPercentParam / 100) * 100) / 100 
-      : checkoutType === 'media' 
-        ? 0.0 
-        : 25.0;
+  const isCreatorMedia = checkoutType === 'creator_media' || (checkoutType === 'media' && !!creatorId) || isStreamTicket;
+  const platformFee = isGearFee
+    ? totalAmount
+    : checkoutType === 'subscription' 
+      ? 0.0 
+      : isCreatorMedia 
+        ? Math.round(totalAmount * (splitPercentParam / 100) * 100) / 100 
+        : checkoutType === 'media' 
+          ? 0.0 
+          : 25.0;
   const creatorPayout = isCreatorMedia ? Math.max(0, Math.round((totalAmount - platformFee) * 100) / 100) : 0;
   const directorFee = isCreatorMedia ? 0 : Math.max(0, totalAmount - platformFee);
 
@@ -346,6 +356,78 @@ export const PayPalCheckoutPage: React.FC = () => {
             timestamp: serverTimestamp(),
           }, { merge: true }).catch(() => {});
         }
+      } else if (isStreamTicket || isGearFee) {
+        if (!user?.uid || !db) {
+          throw new Error("Sign in to finish this purchase.");
+        }
+        if (totalAmount <= 0) {
+          throw new Error("This checkout has no price.");
+        }
+        if (/^CAP-(ONECLICK|DIRECT)-/.test(finalCaptureId)) {
+          throw new Error("Pay with PayPal to finish this purchase.");
+        }
+        const purchaseId = isStreamTicket ? `${user.uid}_${creatorId}` : `gear_${user.uid}_${listingId || "booth"}_${Date.now()}`;
+        const itemTitle = isStreamTicket
+          ? (eventTitle || "Live stream ticket")
+          : checkoutType === "gear_booth"
+            ? "Gear booth, 30 days"
+            : "Gear listing, 30 days";
+        await setDoc(doc(db, "purchases", purchaseId), {
+          id: purchaseId,
+          orderId,
+          captureId: finalCaptureId,
+          type: checkoutType,
+          itemId: isStreamTicket ? creatorId : (listingId || "booth"),
+          itemTitle,
+          amount: totalAmount,
+          currency: "USD",
+          creatorId: creatorId || null,
+          creatorName: creatorName || null,
+          creatorPayout: isStreamTicket ? creatorPayout : 0,
+          platformFee,
+          platformFeePercent: isStreamTicket ? splitPercentParam : 100,
+          userId: user.uid,
+          buyerUid: user.uid,
+          customerEmail: email,
+          status: "COMPLETED",
+          paymentProcessor: "paypal",
+          createdAt: serverTimestamp(),
+        });
+        await setDoc(doc(db, "users", user.uid, "purchases", purchaseId), {
+          id: purchaseId,
+          orderId,
+          type: checkoutType,
+          itemId: isStreamTicket ? creatorId : (listingId || "booth"),
+          itemTitle,
+          amount: totalAmount,
+          currency: "USD",
+          status: "COMPLETED",
+          paymentProcessor: "paypal",
+          createdAt: serverTimestamp(),
+        });
+        if (isStreamTicket && creatorId) {
+          await updateDoc(doc(db, "users", user.uid), {
+            [`streamPasses.${creatorId}`]: {
+              orderId,
+              hostUid: creatorId,
+              amount: totalAmount,
+            },
+          });
+        }
+        if (checkoutType === "gear_booth") {
+          await updateDoc(doc(db, "users", user.uid), {
+            gearVendor: true,
+            gearBoothUntil: termEnd(),
+          });
+        }
+        if (checkoutType === "gear_listing" && listingId) {
+          const vendorSnap = await getDoc(doc(db, "users", user.uid));
+          const current = Array.isArray(vendorSnap.data()?.gearListings) ? vendorSnap.data()?.gearListings : [];
+          const next = current.map((row: { id?: string }) => row?.id === listingId
+            ? { ...row, feePlan: "listing", paidUntil: termEnd() }
+            : row);
+          await updateDoc(doc(db, "users", user.uid), { gearVendor: true, gearListings: next });
+        }
       } else {
         // Tournament registration
         const teamPayload = {
@@ -543,7 +625,7 @@ export const PayPalCheckoutPage: React.FC = () => {
                 Just1Play Commerce Engine
               </span>
               <h1 className="text-2xl font-black text-white tracking-tight mt-1">
-                {checkoutType === 'subscription' ? 'Plan Activation' : checkoutType === 'media' ? 'Media Asset Checkout' : 'Tournament Registration'}
+                {checkoutType === 'subscription' ? 'Plan Activation' : checkoutType === 'media' ? 'Media Asset Checkout' : isStreamTicket ? 'Stream ticket' : checkoutType === 'gear_booth' ? 'Gear booth' : checkoutType === 'gear_listing' ? 'Gear listing' : 'Tournament Registration'}
               </h1>
               <p className="text-xs text-slate-400 mt-1">{eventTitle}</p>
             </div>
@@ -597,6 +679,21 @@ export const PayPalCheckoutPage: React.FC = () => {
                 </>
               )}
 
+              {(isStreamTicket || isGearFee) && (
+                <>
+                  <div className="flex justify-between items-center text-slate-300">
+                    <span className="text-slate-400">{isStreamTicket ? 'Stream' : 'Listing'}</span>
+                    <span className="font-bold text-white truncate max-w-[200px]">{eventTitle}</span>
+                  </div>
+                  {isStreamTicket && (
+                    <div className="flex justify-between items-center text-slate-300">
+                      <span className="text-slate-400">Host keeps</span>
+                      <span className="font-semibold text-[#00F5D4]">{100 - splitPercentParam}%</span>
+                    </div>
+                  )}
+                </>
+              )}
+
               {checkoutType === 'subscription' && (
                 <>
                   <div className="flex justify-between items-center text-slate-300">
@@ -613,7 +710,12 @@ export const PayPalCheckoutPage: React.FC = () => {
 
             {/* Split Settlement Breakdown */}
             <div className="space-y-2.5 bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80 text-xs">
-              {isCreatorMedia ? (
+              {isGearFee ? (
+                <div className="flex justify-between text-slate-400">
+                  <span>Just1Play listing fee</span>
+                  <span className="text-white font-mono font-medium">${platformFee.toFixed(2)}</span>
+                </div>
+              ) : isCreatorMedia ? (
                 <>
                   <div className="flex justify-between text-slate-400">
                     <span>Creator Payout ({100 - splitPercentParam}%)</span>
@@ -791,14 +893,16 @@ export const PayPalCheckoutPage: React.FC = () => {
                       }}
                       onError={(err) => {
                         console.warn("PayPal Smart Button notice:", err);
-                        setErrorMsg("PayPal checkout session experienced a delay. You can use the instant 1-click confirmation or card rail below.");
+                        setErrorMsg(isStreamTicket || isGearFee
+                          ? "PayPal did not finish. Use the PayPal button again."
+                          : "PayPal checkout session experienced a delay. You can use the instant 1-click confirmation or card rail below.");
                       }}
                     />
                   </PayPalScriptProvider>
                 </PayPalErrorBoundary>
 
-                {/* Instant 1-Click Fallback Button */}
-                <div className="border-t border-slate-800 pt-4">
+                {/* Instant 1-Click Fallback Button. Tickets and gear fees stay on PayPal. */}
+                {!(isStreamTicket || isGearFee) && <div className="border-t border-slate-800 pt-4">
                   <button
                     type="button"
                     disabled={isProcessing}
@@ -817,8 +921,10 @@ export const PayPalCheckoutPage: React.FC = () => {
                       </>
                     )}
                   </button>
-                </div>
+                </div>}
               </div>
+            ) : (isStreamTicket || isGearFee) ? (
+              <p className="text-sm text-slate-300">Tickets and gear fees are paid with PayPal.</p>
             ) : (
               <form onSubmit={handleDirectCardSubmit} className="space-y-4">
                 <div>

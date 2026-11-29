@@ -24,7 +24,8 @@ import {
   Shield,
   ChevronDown,
   ChevronUp,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Shirt
 } from 'lucide-react';
 import { useAuthRole } from '../../hooks/useAuthRole';
 import { useUnreadDirectMessages } from '../../hooks/useUnreadDirectMessages';
@@ -316,6 +317,17 @@ export const AppMatrixDrawer: React.FC<AppMatrixDrawerProps> = ({ isOpen, onClos
           badge: 'EDITORIAL',
           badgeColor: 'bg-[#FF6A00]/20 text-[#FF6A00] border-[#FF6A00]/40',
           icon: Trophy,
+          iconColor: 'text-[#FF6A00] drop-shadow-[0_0_8px_rgba(255,106,0,0.6)]',
+          borderGlow: 'hover:border-[#FF6A00] hover:shadow-[0_0_20px_rgba(255,106,0,0.25)]'
+        },
+        {
+          id: 'gear',
+          title: 'Gear',
+          subtitle: 'Uniforms, equipment, sneakers, and custom vendors',
+          path: '/gear',
+          badge: 'MARKET',
+          badgeColor: 'bg-[#FF6A00]/20 text-[#FF6A00] border-[#FF6A00]/40',
+          icon: Shirt,
           iconColor: 'text-[#FF6A00] drop-shadow-[0_0_8px_rgba(255,106,0,0.6)]',
           borderGlow: 'hover:border-[#FF6A00] hover:shadow-[0_0_20px_rgba(255,106,0,0.25)]'
         },

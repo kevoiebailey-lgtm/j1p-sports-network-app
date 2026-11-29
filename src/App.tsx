@@ -57,6 +57,7 @@ const BlogHubPage = lazyWithRetry(() => import('./components/Blog/BlogHubPage').
 const LegalPage = lazyWithRetry(() => import('./components/Legal/LegalPage').then(m => ({ default: m.LegalPage })));
 const ScoresPage = lazyWithRetry(() => import('./components/Scores/ScoresPage').then(m => ({ default: m.ScoresPage })));
 const AthleteIndexPage = lazyWithRetry(() => import('./components/Rankings/AthleteIndexPage').then(m => ({ default: m.AthleteIndexPage })));
+const GearMarketPage = lazyWithRetry(() => import('./components/Gear/GearMarketPage').then(m => ({ default: m.GearMarketPage })));
 const BlogDetailPage = lazyWithRetry(() => import('./components/Blog/BlogDetailPage').then(m => ({ default: m.BlogDetailPage })));
 const FaqHelpCenterView = lazyWithRetry(() => import('./components/RoleViews/Universal/FaqHelpCenterView').then(m => ({ default: m.FaqHelpCenterView })));
 const MemberDirectoryView = lazyWithRetry(() => import('./components/Community/MemberDirectoryView').then(m => ({ default: m.MemberDirectoryView })));
@@ -319,6 +320,7 @@ function MainAppShell() {
 
                 <Route path="/scores" element={<ScoresPage />} />
                 <Route path="/rankings" element={<AthleteIndexPage />} />
+                <Route path="/gear" element={<GearMarketPage />} />
                 <Route path="/tournaments" element={<TournamentCenterView />} />
                 <Route path="/tournaments/:tournamentId" element={<TournamentCenterView />} />
                 <Route path="/tournament-center" element={<TournamentCenterView />} />
