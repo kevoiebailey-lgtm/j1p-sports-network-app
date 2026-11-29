@@ -32,6 +32,8 @@ import { PostHighlightModal } from './PostHighlightModal';
 import { useAppStore } from '../../store/useAppStore';
 import { triggerHaptic } from '../../lib/haptics';
 import { getVideoProviderBadge, getVideoProviderName, getEmbedUrl, isValidVideoUrl } from '../../lib/videoParser';
+import { shareLink, watchPageUrl } from '../../lib/shareLink';
+import { ViewCount } from './ViewCount';
 
 const SPORTS_LIST = [
   'All Sports',
@@ -143,11 +145,16 @@ export const WatchFeed: React.FC = () => {
     ? ['All Positions', ...SPORT_POSITIONS[selectedSport]]
     : ['All Positions'];
 
-  const handleCopyLink = (highlight: HighlightItem, e?: React.MouseEvent) => {
+  const handleCopyLink = async (highlight: HighlightItem, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const url = `${window.location.origin}/watch?video=${encodeURIComponent(highlight.id || highlight.videoUrl)}`;
-    navigator.clipboard.writeText(url);
-    showToast('success', 'Link Copied', `Copied link for ${highlight.title}`);
+    const result = await shareLink({
+      title: highlight.title,
+      text: `Watch ${highlight.title} on Just1Play`,
+      url: watchPageUrl(highlight.id || highlight.videoUrl)
+    });
+    if (result === 'shared') showToast('success', 'Shared', highlight.title);
+    else if (result === 'copied') showToast('success', 'Link copied', `Copied link for ${highlight.title}`);
+    else if (result === 'failed') showToast('error', 'Share failed', 'Could not share this video');
   };
 
   const handleCardClick = (highlight: HighlightItem) => {
@@ -418,6 +425,7 @@ export const WatchFeed: React.FC = () => {
                       <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-cyan-400 transition-colors line-clamp-2">
                         {item.title}
                       </h3>
+                      <ViewCount videoId={item.id} stored={item.viewsCount} className="text-[11px] text-[#9AA6BD]" />
 
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
                         {item.sport && (

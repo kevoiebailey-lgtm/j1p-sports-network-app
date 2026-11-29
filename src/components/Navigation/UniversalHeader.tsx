@@ -22,6 +22,7 @@ import { BrandLogo } from '../Common/BrandLogo';
 import { useLogo } from '../../context/LogoContext';
 import { useApp } from '../../context/AppContext';
 import { LogoSwitcherModal } from './LogoSwitcherModal';
+import { LiveGamesBolt } from '../LiveGames/LiveGamesSheet';
 import { SyncStatusWidget } from './SyncStatusWidget';
 import { ProfileDropdown } from './ProfileDropdown';
 
@@ -88,11 +89,12 @@ export const UniversalHeader: React.FC = () => {
 
   return (
     <>
-      <header id="universal-header" className="pt-[env(safe-area-inset-top)] sticky top-0 z-40 bg-[#090D16]/90 backdrop-blur-md border-b border-[#24324F] px-3 sm:px-6 py-2">
+      <header id="universal-header" className="pt-[env(safe-area-inset-top)] sticky top-0 z-40 bg-[#0B1220]/88 backdrop-blur-md border-b border-[#568BDD]/20 px-3 sm:px-6 py-2">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 h-12 sm:h-14">
           
           {/* Left: Brand Logo & Quick Style Switcher */}
           <div className="flex items-center gap-1.5 sm:gap-2 select-none min-h-[36px] sm:min-h-[44px] shrink-0 min-w-0">
+            <LiveGamesBolt />
             <div 
               onClick={() => navigate('/')}
               className="flex items-center shrink-0 min-w-0 cursor-pointer group"

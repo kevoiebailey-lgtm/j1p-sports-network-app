@@ -54,6 +54,7 @@ const TournamentCenterView = lazyWithRetry(() => import('./components/Tournament
 const EventsHubView = lazyWithRetry(() => import('./components/RoleViews/Universal/EventsHubView').then(m => ({ default: m.EventsHubView })));
 const CombineLeaderboardView = lazyWithRetry(() => import('./components/Combine/CombineLeaderboardView').then(m => ({ default: m.CombineLeaderboardView })));
 const BlogHubPage = lazyWithRetry(() => import('./components/Blog/BlogHubPage').then(m => ({ default: m.BlogHubPage })));
+const LegalPage = lazyWithRetry(() => import('./components/Legal/LegalPage').then(m => ({ default: m.LegalPage })));
 const BlogDetailPage = lazyWithRetry(() => import('./components/Blog/BlogDetailPage').then(m => ({ default: m.BlogDetailPage })));
 const FaqHelpCenterView = lazyWithRetry(() => import('./components/RoleViews/Universal/FaqHelpCenterView').then(m => ({ default: m.FaqHelpCenterView })));
 const MemberDirectoryView = lazyWithRetry(() => import('./components/Community/MemberDirectoryView').then(m => ({ default: m.MemberDirectoryView })));
@@ -325,6 +326,12 @@ function MainAppShell() {
 
                 <Route path="/blog" element={<BlogHubPage />} />
                 <Route path="/blog/:id" element={<BlogDetailPage />} />
+                <Route path="/privacy" element={<LegalPage />} />
+                <Route path="/privacy-policy" element={<LegalPage />} />
+                <Route path="/terms" element={<LegalPage />} />
+                <Route path="/terms-of-use" element={<LegalPage />} />
+                <Route path="/cookies" element={<LegalPage />} />
+                <Route path="/cookie-settings" element={<LegalPage />} />
 
                 <Route path="/directory" element={<MemberDirectoryView />} />
                 <Route path="/members" element={<MemberDirectoryView />} />

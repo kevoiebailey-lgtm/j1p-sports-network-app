@@ -364,7 +364,7 @@ export const TournamentCenterView: React.FC = () => {
             <span className="px-2 py-1 rounded-lg bg-[#00B8D4]/15 text-[#00B8D4] text-[10px] font-mono font-bold uppercase">
               {currentMode.replace(/_/g, ' ')}
             </span>
-          </div>
+          </GlassPanel>
 
           <GlassPanel className="p-3.5 sm:p-4 rounded-2xl flex items-center justify-between">
             <div className="space-y-0.5">
@@ -376,7 +376,7 @@ export const TournamentCenterView: React.FC = () => {
             <span className="px-2 py-1 rounded-lg bg-[#FF6A00]/15 text-[#FF6A00] text-[10px] font-mono font-bold uppercase">
               8 Teams
             </span>
-          </div>
+          </GlassPanel>
 
           <GlassPanel className="p-3.5 sm:p-4 rounded-2xl flex items-center justify-between">
             <div className="space-y-0.5">
@@ -392,7 +392,7 @@ export const TournamentCenterView: React.FC = () => {
             >
               Dispatch
             </button>
-          </div>
+          </GlassPanel>
 
           <GlassPanel className="p-3.5 sm:p-4 rounded-2xl flex items-center justify-between">
             <div className="space-y-0.5">
@@ -408,7 +408,7 @@ export const TournamentCenterView: React.FC = () => {
             >
               Broadcast
             </button>
-          </div>
+          </GlassPanel>
         </div>
 
         {/* 3. Sport & Division Selector (Clean Horizontal Scroll on Mobile) */}

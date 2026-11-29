@@ -29,6 +29,7 @@ import {
   addDoc
 } from 'firebase/firestore';
 import { db, auth } from '@/src/lib/firebase';
+import { shareLink } from '../../lib/shareLink';
 
 // ==========================================
 // TYPES & INTERFACES
@@ -295,10 +296,15 @@ export default function PostReactions({
   };
 
   // Handle Link Share
-  const handleShare = () => {
+  const handleShare = async () => {
     triggerHaptic();
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
+    const url = `${window.location.origin}/wall?post=${encodeURIComponent(postId)}`;
+    const result = await shareLink({
+      title: athleteName ? `${athleteName} on Just1Play` : 'Just1Play',
+      text: 'Watch this on Just1Play',
+      url
+    });
+    if (result === 'copied' || result === 'shared') {
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2200);
     }

@@ -26,6 +26,10 @@ import { useAppStore, VideoModalPayload } from '../../store/useAppStore';
 import { useToast } from '../../context/ToastContext';
 import { triggerHaptic } from '../../lib/haptics';
 import { getVideoProviderBadge, getVideoProviderName, getEmbedUrl } from '../../lib/videoParser';
+import { useAuth } from '../../context/AuthContext';
+import { shareLink, watchPageUrl } from '../../lib/shareLink';
+import { scheduleQualifiedView } from '../../lib/videoViewService';
+import { ViewCount } from './ViewCount';
 
 export interface VideoPlayerModalProps {
   isOpen?: boolean;
@@ -49,6 +53,7 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
   onSelectVideo: propOnSelectVideo
 }) => {
   const { showToast } = useToast();
+  const { user, role } = useAuth();
 
   // Zustand Store Integration
   const storeActiveModal = useAppStore(state => state.activeModal);
@@ -128,18 +133,35 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
   };
 
   const handleCopyLink = async () => {
-    if (!currentVideo?.videoUrl) return;
+    if (!currentVideo) return;
     triggerHaptic('light');
-    try {
-      const shareUrl = `${window.location.origin}/watch?video=${encodeURIComponent(currentVideo.id || currentVideo.videoUrl)}`;
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      showToast('success', 'Link Copied', 'Highlight link copied to clipboard');
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      showToast('error', 'Copy Failed', 'Unable to copy link to clipboard');
+    const result = await shareLink({
+      title: currentVideo.title || 'Just1Play film',
+      text: `Watch ${currentVideo.title || 'this film'} on Just1Play`,
+      url: watchPageUrl(currentVideo.id || currentVideo.videoUrl)
+    });
+    if (result === 'failed') {
+      showToast('error', 'Share failed', 'Unable to share this video');
+      return;
     }
+    if (result === 'dismissed') return;
+    setCopied(true);
+    showToast('success', result === 'shared' ? 'Shared' : 'Link copied', currentVideo.title || 'Highlight');
+    setTimeout(() => setCopied(false), 2000);
   };
+
+  useEffect(() => {
+    if (!isOpen || !currentVideo) return;
+    const videoId = currentVideo.id || currentVideo.videoUrl;
+    if (!videoId) return;
+    return scheduleQualifiedView({
+      videoId,
+      videoTitle: currentVideo.title,
+      userId: user?.uid,
+      userRole: role,
+      videoSource: 'member'
+    });
+  }, [isOpen, currentVideo?.id, currentVideo?.videoUrl, currentVideo?.title, user?.uid, role]);
 
   // Keyboard navigation shortcuts
   useEffect(() => {
@@ -477,6 +499,11 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
                       <h3 className="text-base font-bold text-white">
                         {currentVideo.title}
                       </h3>
+                      <ViewCount
+                        videoId={currentVideo.id || currentVideo.videoUrl}
+                        stored={currentVideo.viewsCount}
+                        className="text-[11px] text-[#9AA6BD]"
+                      />
                       {currentVideo.description && (
                         <p className="text-xs text-slate-400 leading-relaxed">
                           {currentVideo.description}

@@ -450,6 +450,18 @@ export const AppMatrixDrawer: React.FC<AppMatrixDrawerProps> = ({ isOpen, onClos
                 )}
               </div>
 
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('medium');
+                  window.dispatchEvent(new CustomEvent('app:open-quick-post'));
+                  onClose();
+                }}
+                className="w-full h-11 rounded-xl bg-[#568BDD] text-[#07101C] text-sm font-semibold cursor-pointer"
+              >
+                Post to the Wall
+              </button>
+
               {/* Horizontal Filter Strip with Touch Scroll, Touch Pan, and Hidden Scrollbars */}
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap w-full px-1 scroll-smooth touch-pan-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_85%,transparent_100%)] pb-1 pt-0.5">
                 {[
