@@ -27,6 +27,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { deleteHighlight } from '../../services/highlightService';
 import { ProfileHeader } from './ProfileHeader';
+import { GoLiveBar } from './GoLiveBar';
+import { PartnerSlot } from '../Ads/PartnerSlot';
 import { AthleteStatsView } from './AthleteStatsView';
 import { GameLogsTable } from './GameLogsTable';
 import { MediaHub } from './MediaHub';
@@ -376,6 +378,16 @@ export const SportsProfilePage: React.FC = () => {
             setShowSocialModal(true);
           }}
         />
+
+        <GoLiveBar
+          profile={profile}
+          canControl={Boolean(user && user.uid === profile.uid)}
+          onChange={(patch) => {
+            setProfile({ ...profile, ...patch });
+            if (user && user.uid === profile.uid) updateUserProfile(patch);
+          }}
+        />
+        <PartnerSlot position="profile-sponsor" />
 
         {/* Interactive Navigation Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/10 no-scrollbar">

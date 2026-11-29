@@ -10,7 +10,20 @@ export type AdPlacementPosition =
   | 'media-hub'
   | 'recruiter-sidebar'
   | 'article-inline'
-  | 'footer-wide';
+  | 'footer-wide'
+  | 'scores-mosaic'
+  | 'blog-desk'
+  | 'profile-sponsor';
+
+export const PARTNER_PLACEMENTS: Array<{ value: AdPlacementPosition; label: string }> = [
+  { value: 'scores-mosaic', label: 'Scores mosaic (Partner)' },
+  { value: 'blog-desk', label: 'Blog desk (Partner)' },
+  { value: 'profile-sponsor', label: 'Profile sponsor (Partner)' }
+];
+
+export function isPartnerPlacement(position?: string): position is 'scores-mosaic' | 'blog-desk' | 'profile-sponsor' {
+  return position === 'scores-mosaic' || position === 'blog-desk' || position === 'profile-sponsor';
+}
 
 export type AdFormat = 'cinematic' | 'bento' | 'leaderboard' | 'native' | 'fixed-banner' | 'rectangle' | 'badge';
 

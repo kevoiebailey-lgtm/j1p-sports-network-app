@@ -306,6 +306,10 @@ export interface UserProfile {
   mediaUrls: VideoHighlight[];
   highlightUrls?: string[];
   featuredHighlightUrl?: string;
+  /** External Hudl, YouTube, TikTok, Vimeo, or Instagram link. Never a raw video file. */
+  liveStreamUrl?: string;
+  liveStreamActive?: boolean;
+  liveStreamTitle?: string;
   featuredHighlightTitle?: string;
   gameLogs?: GameStatEntry[];
   bookmarkedAthleteIds?: string[];

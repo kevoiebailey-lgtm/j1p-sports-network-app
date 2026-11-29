@@ -31,7 +31,7 @@ import {
   Activity,
   Award
 } from 'lucide-react';
-import { AdCampaign, AdPlacementPosition } from '../../types/ad';
+import { AdCampaign, AdPlacementPosition, PARTNER_PLACEMENTS } from '../../types/ad';
 
 interface AdVisualPlacementPreviewModalProps {
   ad: Partial<AdCampaign>;
@@ -431,6 +431,9 @@ export const AdVisualPlacementPreviewModal: React.FC<AdVisualPlacementPreviewMod
                   }}
                   className="w-full px-3 py-2 bg-[#1E2630] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#E5B868]"
                 >
+                  {PARTNER_PLACEMENTS.map((slot) => (
+                    <option key={slot.value} value={slot.value}>{slot.label}</option>
+                  ))}
                   <option value="header-leaderboard">Header Leaderboard (Global / Home)</option>
                   <option value="home-feed">Home Feed (Native Feed Card)</option>
                   <option value="events-top">Events Top Banner</option>

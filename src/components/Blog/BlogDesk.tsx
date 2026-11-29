@@ -1,5 +1,6 @@
 import React from 'react';
 import { BlogPost } from './BlogTypes';
+import { PartnerSlot } from '../Ads/PartnerSlot';
 
 interface BlogDeskProps {
   articles: BlogPost[];
@@ -46,7 +47,7 @@ export const BlogDesk: React.FC<BlogDeskProps> = ({ articles, featuredId, onOpen
   const spotlights = articles.filter((post) => post.category === 'Athlete Spotlight');
 
   if (breaking.length + trending.length + recruiting.length + recaps.length + spotlights.length === 0) {
-    return null;
+    return <PartnerSlot position="blog-desk" />;
   }
 
   return (
@@ -65,6 +66,7 @@ export const BlogDesk: React.FC<BlogDeskProps> = ({ articles, featuredId, onOpen
           </div>
         </section>
       )}
+      <PartnerSlot position="blog-desk" />
       <Rail title="Trending" posts={trending} onOpen={onOpen} />
       <Rail title="Recruiting" posts={recruiting} onOpen={onOpen} />
       <Rail title="Game recaps" posts={recaps} onOpen={onOpen} />

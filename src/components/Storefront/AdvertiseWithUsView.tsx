@@ -19,7 +19,7 @@ import {
   BarChart3,
   Globe
 } from 'lucide-react';
-import { AdPackageTier, AdPlacementPosition } from '../../types/ad';
+import { AdPackageTier, AdPlacementPosition, PARTNER_PLACEMENTS, isPartnerPlacement } from '../../types/ad';
 import { adService } from '../../services/adService';
 import { useAuth } from '../../context/AuthContext';
 import { compressImage } from '../../lib/imageCompressor';
@@ -89,7 +89,7 @@ export const AdvertiseWithUsView: React.FC<{ onOpenTab?: (tab: string) => void }
   const [headline, setHeadline] = useState('');
   const [subheadline, setSubheadline] = useState('');
   const [ctaText, setCtaText] = useState('GET STARTED');
-  const [placementPosition, setPlacementPosition] = useState<AdPlacementPosition>('header-leaderboard');
+  const [placementPosition, setPlacementPosition] = useState<AdPlacementPosition>('scores-mosaic');
   const [targetSport, setTargetSport] = useState('All Sports');
   const [durationWeeks, setDurationWeeks] = useState<number>(4);
   const [imageUrl, setImageUrl] = useState('https://images.unsplash.com/photo-1517649763962-0c623266010b?w=1200&auto=format&fit=crop&q=80');
@@ -141,7 +141,7 @@ export const AdvertiseWithUsView: React.FC<{ onOpenTab?: (tab: string) => void }
         ctaText: ctaText.trim() || 'LEARN MORE',
         imageUrl,
         placementPosition,
-        format: placementPosition.includes('sidebar') ? 'rectangle' : 'leaderboard',
+        format: isPartnerPlacement(placementPosition) ? 'native' : placementPosition.includes('sidebar') ? 'rectangle' : 'leaderboard',
         targetSport,
         status: 'pending',
         startDate: new Date().toISOString().split('T')[0],
@@ -416,6 +416,9 @@ export const AdvertiseWithUsView: React.FC<{ onOpenTab?: (tab: string) => void }
                     onChange={(e) => setPlacementPosition(e.target.value as AdPlacementPosition)}
                     className="w-full px-3.5 py-2.5 bg-[#121212] border border-white/15 rounded-xl text-xs text-white focus:border-[#E5B868] focus:outline-none"
                   >
+                    {PARTNER_PLACEMENTS.map((slot) => (
+                      <option key={slot.value} value={slot.value}>{slot.label}</option>
+                    ))}
                     <option value="header-leaderboard">Header Leaderboard (728x90)</option>
                     <option value="home-feed">Home Social Feed Card (Native)</option>
                     <option value="events-top">Tournament Header Banner</option>
