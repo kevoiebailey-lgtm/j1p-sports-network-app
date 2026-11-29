@@ -49,7 +49,7 @@ import { parseVideoUrl, VideoType } from '../../lib/videoEmbedUtils';
 import { compressVideo } from '../../lib/videoCompressor';
 import { uploadVideoWithRetry } from '../../lib/resilientVideoUploader';
 import { IMPORTED_CSV_VIDEOS } from '../../lib/importedCsvVideos';
-import { recordVideoView } from '../../lib/videoViewService';
+import { scheduleQualifiedView } from '../../lib/videoViewService';
 import { MediaVaultItem, MediaVaultType, DigitalPurchaseOrder } from '../../types/mediaVault';
 import { INITIAL_MEDIA_VAULT_ITEMS, MAJOR_EVENTS_LIST } from '../../lib/mediaVaultData';
 import { MediaFilterBar } from './MediaFilterBar';
@@ -153,7 +153,7 @@ export const DedicatedVideoPage: React.FC<DedicatedVideoPageProps> = ({ onNaviga
               duration: '03:15',
               isPurchased: false,
               isPinnedToProfile: false,
-              viewCount: data.viewCount || 1850,
+              viewCount: data.viewCount || 0,
               likesCount: data.likesCount || 64,
               ratingScore: data.ratingScore || 9.2,
               isOfficial: false,
@@ -208,7 +208,7 @@ export const DedicatedVideoPage: React.FC<DedicatedVideoPageProps> = ({ onNaviga
       duration: '02:45',
       isPurchased: false,
       isPinnedToProfile: false,
-      viewCount: v.viewCount || 2400,
+      viewCount: v.viewCount || 0,
       likesCount: v.likesCount || 120,
       ratingScore: v.ratingScore || 9.4,
       isOfficial: true,
@@ -249,19 +249,16 @@ export const DedicatedVideoPage: React.FC<DedicatedVideoPageProps> = ({ onNaviga
     }
   }, [allMediaItems]);
 
-  // Record view count when a video or photo is opened
   useEffect(() => {
-    const activeItem = activeVideoItem || activePhoto;
-    if (activeItem?.id) {
-      recordVideoView({
-        videoId: activeItem.id,
-        videoTitle: activeItem.title,
-        userId: user?.uid,
-        userRole: role,
-        videoSource: activeItem.isMemberSubmission ? 'member' : 'admin'
-      });
-    }
-  }, [activeVideoItem?.id, activePhoto?.id, user?.uid, role]);
+    if (!activeVideoItem?.id) return;
+    return scheduleQualifiedView({
+      videoId: activeVideoItem.id,
+      videoTitle: activeVideoItem.title,
+      userId: user?.uid,
+      userRole: role,
+      videoSource: activeVideoItem.isMemberSubmission ? 'member' : 'admin'
+    });
+  }, [activeVideoItem?.id, activeVideoItem?.title, activeVideoItem?.isMemberSubmission, user?.uid, role]);
 
   // Filter Media Vault Items
   const filteredMediaItems = useMemo(() => {
@@ -411,7 +408,7 @@ export const DedicatedVideoPage: React.FC<DedicatedVideoPageProps> = ({ onNaviga
           uploadedByRole: authorRole,
           uploadedBy: user?.uid || profile?.uid || 'member-guest',
           createdAt: new Date().toISOString(),
-          viewCount: 150,
+          viewCount: 0,
           ratingScore: 9.2,
           isMemberSubmission: true
         };
@@ -468,7 +465,7 @@ export const DedicatedVideoPage: React.FC<DedicatedVideoPageProps> = ({ onNaviga
             uploadedByRole: authorRole,
             uploadedBy: user?.uid || profile?.uid || 'member-guest',
             createdAt: new Date().toISOString(),
-            viewCount: 220,
+            viewCount: 0,
             ratingScore: 9.4,
             isMemberSubmission: true
           };

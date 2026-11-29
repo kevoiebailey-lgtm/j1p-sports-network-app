@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   Flame, 
   Trophy, 
@@ -31,6 +32,7 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigateTab,
   onOpenStorefrontPage
 }) => {
+  const navigate = useNavigate();
   const { user, profile, role } = useAuth();
   const isAdmin = role === 'admin' || profile?.role === 'admin' || user?.email === 'kevoiebailey@gmail.com';
   const [showCostCalculator, setShowCostCalculator] = useState<boolean>(false);
@@ -65,6 +67,35 @@ export const Footer: React.FC<FooterProps> = ({
     } else {
       alert('To install Just1Play on your device:\n\n• iOS Safari: Tap the Share icon, then select "Add to Home Screen".\n• Android Chrome: Tap the three dots menu, then "Install App" or "Add to Home screen".\n• Desktop Chrome: Click the install icon in the URL bar.');
     }
+  };
+
+  const goTab = (tab: MainTab) => {
+    if (onNavigateTab) {
+      onNavigateTab(tab);
+      return;
+    }
+    const paths: Partial<Record<MainTab, string>> = {
+      home: '/',
+      athletes: '/athletes',
+      events: '/events',
+      social: '/wall',
+      media: '/watch',
+      gallery: '/gallery',
+      blog: '/blog',
+      live: '/live-hub'
+    };
+    navigate(paths[tab] || '/');
+  };
+
+  const openStore = (page: string) => {
+    if (onOpenStorefrontPage) {
+      onOpenStorefrontPage(page);
+      return;
+    }
+    if (page === 'faq' || page === 'contact') navigate('/faq');
+    else if (page === 'terms') navigate('/terms');
+    else if (page === 'privacy') navigate('/privacy');
+    else navigate('/');
   };
 
   const scrollToTop = () => {
@@ -130,7 +161,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
         {/* Middle Footer Columns */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 text-xs">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 text-xs">
           
           {/* Column 1: Core App Modules */}
           <div className="space-y-3">
@@ -141,7 +172,7 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="space-y-2.5 font-medium text-slate-300">
               <li>
                 <button 
-                  onClick={() => onNavigateTab?.('home')} 
+                  onClick={() => goTab('home')} 
                   className="hover:text-[#DFAE1D] transition-colors cursor-pointer flex items-center gap-2 text-slate-300"
                 >
                   <Trophy className="w-3.5 h-3.5 text-[#DFAE1D]" />
@@ -150,7 +181,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
-                  onClick={() => onNavigateTab?.('athletes')} 
+                  onClick={() => goTab('athletes')} 
                   className="hover:text-[#DFAE1D] transition-colors cursor-pointer flex items-center gap-2 text-slate-300"
                 >
                   <Users className="w-3.5 h-3.5 text-[#568BDD]" />
@@ -159,7 +190,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
-                  onClick={() => onNavigateTab?.('events')} 
+                  onClick={() => goTab('events')} 
                   className="hover:text-[#DFAE1D] transition-colors cursor-pointer flex items-center gap-2 text-slate-300"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
@@ -168,7 +199,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
-                  onClick={() => onNavigateTab?.('social')} 
+                  onClick={() => goTab('social')} 
                   className="hover:text-[#DFAE1D] transition-colors cursor-pointer flex items-center gap-2 text-slate-300"
                 >
                   <Flame className="w-3.5 h-3.5 text-[#DFAE1D]" />
@@ -177,7 +208,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
-                  onClick={() => onNavigateTab?.('media')} 
+                  onClick={() => goTab('media')} 
                   className="hover:text-[#DFAE1D] transition-colors cursor-pointer flex items-center gap-2 text-slate-300"
                 >
                   <Film className="w-3.5 h-3.5 text-[#568BDD]" />
@@ -207,7 +238,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
-                  onClick={() => onOpenStorefrontPage?.('landing')} 
+                  onClick={() => openStore('landing')} 
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer text-[#94A3B8]"
                 >
                   Storefront Home
@@ -215,7 +246,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
-                  onClick={() => onOpenStorefrontPage?.('about')} 
+                  onClick={() => openStore('about')} 
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer text-[#94A3B8]"
                 >
                   About Just1Play
@@ -223,7 +254,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
-                  onClick={() => onOpenStorefrontPage?.('pricing')} 
+                  onClick={() => openStore('pricing')} 
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer flex items-center gap-1.5 text-[#94A3B8]"
                 >
                   <DollarSign className="w-3.5 h-3.5 text-[#F59E0B]" />
@@ -232,7 +263,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
-                  onClick={() => onOpenStorefrontPage?.('contact')} 
+                  onClick={() => openStore('contact')} 
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer flex items-center gap-1.5 text-[#94A3B8]"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#00F2FE]" />
@@ -241,12 +272,41 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
-                  onClick={() => onOpenStorefrontPage?.('faq')} 
+                  onClick={() => openStore('faq')} 
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer flex items-center gap-1.5 text-[#94A3B8]"
                 >
                   <HelpCircle className="w-3.5 h-3.5 text-[#F59E0B]" />
                   <span>Frequently Asked Questions</span>
                 </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Network partners */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-black uppercase tracking-wider text-[#568BDD] font-mono">
+              NETWORK
+            </h4>
+            <ul className="space-y-2.5 font-medium text-slate-300">
+              <li>
+                <a href="https://tv.varsity.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#568BDD] transition-colors inline-flex items-center gap-1.5">
+                  Varsity TV <ExternalLink className="w-3 h-3" />
+                </a>
+              </li>
+              <li>
+                <a href="https://www.varsity.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#568BDD] transition-colors inline-flex items-center gap-1.5">
+                  Varsity Universe <ExternalLink className="w-3 h-3" />
+                </a>
+              </li>
+              <li>
+                <a href="https://usacheer.org" target="_blank" rel="noopener noreferrer" className="hover:text-[#568BDD] transition-colors inline-flex items-center gap-1.5">
+                  USA Cheer <ExternalLink className="w-3 h-3" />
+                </a>
+              </li>
+              <li>
+                <a href="https://www.nfhs.org" target="_blank" rel="noopener noreferrer" className="hover:text-[#568BDD] transition-colors inline-flex items-center gap-1.5">
+                  NFHS <ExternalLink className="w-3 h-3" />
+                </a>
               </li>
             </ul>
           </div>
@@ -258,12 +318,19 @@ export const Footer: React.FC<FooterProps> = ({
             </h4>
             <ul className="space-y-2.5 font-medium text-[#94A3B8]">
               <li>
-                <button 
-                  onClick={() => onOpenStorefrontPage?.('terms')} 
-                  className="hover:text-[#F59E0B] transition-colors cursor-pointer text-[#94A3B8]"
-                >
-                  Terms & Privacy Policy
-                </button>
+                <Link to="/terms" className="hover:text-[#F59E0B] transition-colors text-[#94A3B8]">
+                  Terms of Use
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy" className="hover:text-[#F59E0B] transition-colors text-[#94A3B8]">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/cookies" className="hover:text-[#F59E0B] transition-colors text-[#94A3B8]">
+                  Cookie settings
+                </Link>
               </li>
               <li>
                 <span className="text-[#94A3B8]">NCAA Eligibility Rules</span>
@@ -313,11 +380,13 @@ export const Footer: React.FC<FooterProps> = ({
             © {new Date().getFullYear()} JUST1PLAY. All rights reserved. 100% Standalone Sports Platform.
           </div>
           <div className="flex items-center gap-4 text-[#94A3B8]">
-            <button onClick={() => onOpenStorefrontPage?.('terms')} className="hover:text-white transition-colors">Terms</button>
+            <button onClick={() => openStore('terms')} className="hover:text-white transition-colors">Terms</button>
             <span>•</span>
-            <button onClick={() => onOpenStorefrontPage?.('privacy')} className="hover:text-white transition-colors">Privacy</button>
+            <button onClick={() => openStore('privacy')} className="hover:text-white transition-colors">Privacy</button>
             <span>•</span>
-            <button onClick={() => onOpenStorefrontPage?.('contact')} className="hover:text-white transition-colors">Support</button>
+            <Link to="/cookies" className="hover:text-white transition-colors">Cookies</Link>
+            <span>•</span>
+            <button onClick={() => openStore('contact')} className="hover:text-white transition-colors">Support</button>
           </div>
         </div>
 

@@ -31,7 +31,6 @@ import {
   Copy,
   Check,
   Send,
-  Eye,
   Star,
   UserCheck
 } from 'lucide-react';
@@ -41,7 +40,9 @@ import { useAuth } from '../../context/AuthContext';
 import { canUploadAdminVideo } from '../../lib/rbac';
 import { parseVideoUrl, VideoType } from '../../lib/videoEmbedUtils';
 import { IMPORTED_CSV_VIDEOS, CsvVideoItem, VideoComment } from '../../lib/importedCsvVideos';
-import { recordVideoView } from '../../lib/videoViewService';
+import { scheduleQualifiedView } from '../../lib/videoViewService';
+import { shareLink, watchPageUrl } from '../../lib/shareLink';
+import { ViewCount } from '../Video/ViewCount';
 import { useSwipeGesture } from '../../hooks/useSwipeGesture';
 import { SwipeNavigationHint } from '../Common/SwipeNavigationHint';
 
@@ -170,7 +171,7 @@ export const NativeVideoPlayer: React.FC<NativeVideoPlayerProps> = ({
         videoUrl: fv.videoUrl,
         description: fv.description || 'Uploaded by Admin to Just1Play Broadcast Network',
         ratingScore: fv.ratingScore || 9.0,
-        viewCount: fv.viewCount || 1500,
+        viewCount: fv.viewCount || 0,
         uploadDate: fv.createdAt,
         videoType: fv.videoType || parsed.type,
         embedUrl: fv.embedUrl || parsed.embedUrl,
@@ -235,18 +236,16 @@ export const NativeVideoPlayer: React.FC<NativeVideoPlayerProps> = ({
   const parsedCurrentVideo = currentVideo ? parseVideoUrl(currentVideo.videoUrl) : null;
   const currentType = currentVideo?.videoType || parsedCurrentVideo?.type || 'native';
 
-  // Automatically record view count in Firestore when user loads/watches a video
   useEffect(() => {
-    if (currentVideo?.id) {
-      recordVideoView({
-        videoId: currentVideo.id,
-        videoTitle: currentVideo.title,
-        userId: user?.uid,
-        userRole: role,
-        videoSource: 'admin'
-      });
-    }
-  }, [currentVideo?.id, user?.uid, role]);
+    if (!currentVideo?.id) return;
+    return scheduleQualifiedView({
+      videoId: currentVideo.id,
+      videoTitle: currentVideo.title,
+      userId: user?.uid,
+      userRole: role,
+      videoSource: 'admin'
+    });
+  }, [currentVideo?.id, currentVideo?.title, user?.uid, role]);
 
   // Toggle Like Action
   const handleToggleLike = (videoId: string) => {
@@ -525,17 +524,15 @@ export const NativeVideoPlayer: React.FC<NativeVideoPlayerProps> = ({
   // Web Share API
   const handleWebShare = async () => {
     if (!currentVideo) return;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: currentVideo.title,
-          text: `Check out this highlight video on Just1Play: ${currentVideo.title}`,
-          url: currentVideo.videoUrl
-        });
-      } catch (e) {
-        console.log('Share canceled or not supported:', e);
-      }
-    } else {
+    const result = await shareLink({
+      title: currentVideo.title,
+      text: `Watch ${currentVideo.title} on Just1Play`,
+      url: watchPageUrl(currentVideo.id || currentVideo.videoUrl)
+    });
+    if (result === 'copied') {
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } else if (result === 'failed') {
       setIsShareModalOpen(true);
     }
   };
@@ -1035,10 +1032,11 @@ export const NativeVideoPlayer: React.FC<NativeVideoPlayerProps> = ({
               
               {/* Stats badges */}
               <div className="flex items-center gap-4 text-slate-400 text-xs pt-1 font-mono">
-                <span className="flex items-center gap-1">
-                  <Eye className="w-3.5 h-3.5 text-slate-400" />
-                  {currentVideo.viewCount?.toLocaleString() || '1,200'} Views
-                </span>
+                <ViewCount
+                  videoId={currentVideo.id}
+                  stored={currentVideo.viewCount}
+                  className="text-slate-300"
+                />
                 <span className="flex items-center gap-1">
                   <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                   Score: {currentVideo.ratingScore || 8.5}/10

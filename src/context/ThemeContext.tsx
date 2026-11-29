@@ -42,7 +42,7 @@ function getInitialThemeMode(): ThemeMode {
   } catch (e) {
     console.warn('Unable to access localStorage during theme initialization:', e);
   }
-  return 'system';
+  return 'dark';
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

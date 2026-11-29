@@ -54,14 +54,14 @@
 }
 
 .dark {
-  /* Dark Theme (Blaze Orange #FF6A00 Dark Stadium Canvas System) */
-  --canvas-bg: #140802;      /* Deep Dark #FF6A00 Ember Canvas */
-  --card-bg: #1E120B;        /* Dark Blaze Charcoal Slate Surface Card */
-  --card-bg-translucent: rgba(28, 16, 10, 0.88);
-  --card-border: rgba(255, 106, 0, 0.28);
-  --text-primary: #FFFFFF;
-  --text-muted: #BCAAA4;
-  --input-bg: #190D06;
+  /* Dark broadcast stage: black, navy, lion blue. Orange and neon stay accents. */
+  --canvas-bg: #07090E;
+  --card-bg: #141A27;
+  --card-bg-translucent: rgba(16, 22, 36, 0.94);
+  --card-border: rgba(86, 139, 221, 0.28);
+  --text-primary: #F4F7FB;
+  --text-muted: #9AA6BD;
+  --input-bg: #101622;
 
   /* Global alias compatibility */
   --main-bg: var(--canvas-bg);
@@ -94,8 +94,8 @@ body {
   -webkit-tap-highlight-color: transparent;
   position: relative;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background-color: #08090C;
-  color: #FFFFFF;
+  background-color: #07090E;
+  color: #F4F7FB;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -132,8 +132,8 @@ button:focus-visible, a:focus-visible {
 }
 
 html:not(.dark), body:not(.dark) {
-  background-color: #08090C;
-  color: #FFFFFF;
+  background-color: #07090E;
+  color: #F4F7FB;
 }
 
 /* Universal Mobile Safe Inset Clearance (Task 60) */
@@ -147,26 +147,15 @@ html:not(.dark), body:not(.dark) {
 
 /* High-performance GPU-composited stadium ambient backdrop (zero-repaint scrolling) */
 html.dark, body.dark {
-  background-color: #08090C;
-  color: #FFFFFF;
-}
-
-body.dark::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background-image: 
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 106, 0, 0.22), transparent 70%),
-    radial-gradient(circle at 90% 20%, rgba(255, 106, 0, 0.12), transparent 50%),
-    radial-gradient(circle at 10% 80%, rgba(255, 106, 0, 0.08), transparent 60%),
-    linear-gradient(180deg, #180902 0%, #120601 50%, #180902 100%);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  will-change: transform;
-  transform: translateZ(0);
+  background-color: #07090E;
+  color: #F4F7FB;
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% -12%, rgba(86, 139, 221, 0.28), transparent 62%),
+    radial-gradient(ellipse 36% 28% at 100% 0%, rgba(4, 13, 64, 0.65), transparent 70%),
+    radial-gradient(ellipse 28% 22% at 0% 100%, rgba(0, 240, 208, 0.07), transparent 68%),
+    radial-gradient(ellipse 24% 18% at 100% 100%, rgba(255, 106, 0, 0.06), transparent 70%),
+    linear-gradient(180deg, #121a30 0%, #07090E 48%, #0c1528 100%);
+  background-attachment: fixed;
 }
 
 /* Light Theme Root Adaptations */
@@ -450,8 +439,12 @@ html.light ::-webkit-scrollbar-thumb:hover {
 }
 
 /* Specular Hairline Surface System (Task 55) */
-.j1p-card {
-  @apply bg-[#12151C]/95 backdrop-blur-sm border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] rounded-2xl;
+.j1p-card,
+.j1p-surface {
+  background: linear-gradient(180deg, rgba(24, 33, 52, 0.96) 0%, rgba(12, 16, 28, 0.96) 100%);
+  border: 1px solid rgba(86, 139, 221, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-radius: 1rem;
 }
 
 .j1p-specular {
