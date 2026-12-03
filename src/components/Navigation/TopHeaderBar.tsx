@@ -43,8 +43,6 @@ import { cachedGetDocs } from '../../services/firestoreCacheService';
 import { triggerHaptic } from '../../lib/haptics';
 import { WriteQueueSyncBadge } from '../Common/WriteQueueSyncBadge';
 import { DirectMessageBadge } from './DirectMessageBadge';
-import { BrandLogo } from '../Common/BrandLogo';
-import { useLogo } from '../../context/LogoContext';
 import { LogoSwitcherModal } from './LogoSwitcherModal';
 
 export interface SportOption {
@@ -119,7 +117,6 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
 }) => {
   const { user, profile, role, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const { openLogoSwitcher } = useLogo();
   const navigate = useNavigate();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -281,27 +278,21 @@ export const TopHeaderBar: React.FC<TopHeaderBarProps> = ({
     <header className="pt-[env(safe-area-inset-top)] sticky top-0 z-40 w-full frosted-glass text-[#263238] dark:text-white border-b border-white/15 dark:border-white/10 transition-all duration-200 shadow-lg backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
         
-        {/* Left: Brand Logo & Quick Context Indicator */}
+        {/* Left: Text wordmark only (no crest graphic) */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div 
-            onClick={() => navigate('/')}
-            className="flex items-center cursor-pointer group"
-          >
-            <BrandLogo size="sm" showBadge={false} allowSwitch={true} />
-          </div>
-
-          {/* Quick Logo Style Switcher Button */}
           <button
             type="button"
-            onClick={openLogoSwitcher}
-            className="p-1 rounded-lg bg-slate-800/60 hover:bg-[#FF6A00]/20 text-slate-400 hover:text-[#FF6A00] border border-slate-700/50 transition-all cursor-pointer"
-            title="Switch brand logo style"
+            onClick={() => navigate('/')}
+            className="flex items-center cursor-pointer group"
+            aria-label="Just1Play home"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <span className="font-black italic tracking-tight uppercase text-[#263238] dark:text-white font-sans text-base sm:text-lg group-hover:text-[#0076FF] transition-colors drop-shadow-[0_0_12px_rgba(0,118,255,0.35)] whitespace-nowrap">
+              JUST<span className="text-[#FF6A00]">1</span>PLAY<span className="text-[#7DFFB3]">.</span>
+            </span>
           </button>
 
           {/* Quick Context Indicator Pill */}
-          <span className="text-[10px] font-mono font-bold clear-glass text-[#00B8D4] border border-[#00B8D4]/40 px-2.5 py-0.5 rounded-full uppercase shrink-0 shadow-[0_0_10px_rgba(0,184,212,0.25)]">
+          <span className="text-[10px] font-mono font-bold clear-glass text-[#0076FF] border border-[#0076FF]/40 px-2.5 py-0.5 rounded-full uppercase shrink-0 shadow-[0_0_10px_rgba(0,118,255,0.25)]">
             {(activeTab || 'HOME').toUpperCase()}
           </span>
         </div>
