@@ -242,7 +242,7 @@ export const LockerFeed: React.FC<LockerFeedProps> = ({
             return (
               <article 
                 key={post.id}
-                className="w-full bg-[#263238] border border-[#24324F] rounded-3xl p-3.5 sm:p-5 shadow-xl space-y-3 transition-all duration-200 hover:border-[#00B8D4]/50 text-white"
+                className="w-full desk-panel j1p-surface border border-[#0076FF]/25 rounded-3xl p-3.5 sm:p-5 shadow-xl space-y-3 transition-all duration-200 hover:border-[#0076FF]/55 text-white"
               >
                 {/* 1. Post Author Header */}
                 <div className="flex items-center justify-between gap-3">

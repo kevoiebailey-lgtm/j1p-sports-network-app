@@ -39,6 +39,7 @@ import { collection, query, limit, onSnapshot, orderBy } from 'firebase/firestor
 import { db } from '../../lib/firebase';
 import { preloadModule } from '../../lib/lazyWithRetry';
 import { GlobalModalManager } from '../Common/GlobalModalManager';
+import { StadiumStage } from '../Common/StadiumStage';
 import { OnboardingModal } from '../Auth/OnboardingModal';
 import { Footer } from '../Footer';
 
@@ -248,8 +249,8 @@ export const CyberRoleLayout: React.FC<CyberRoleLayoutProps> = ({ children }) =>
     location.pathname.startsWith('/play/');
 
   return (
-    <div className={`min-h-screen bg-transparent text-[#F4F7FB] font-sans antialiased selection:bg-[#568BDD] selection:text-[#07090E] flex flex-col relative ${isStandaloneLayoutRoute ? '' : 'pb-36 sm:pb-28'}`}>
-      <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.35] bg-[radial-gradient(rgba(86,139,221,0.45)_0.6px,transparent_0.6px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,rgba(0,0,0,0.7),transparent_72%)]" />
+    <div className={`min-h-screen bg-transparent text-[#F4F7FB] font-sans antialiased selection:bg-[#0076FF] selection:text-[#07090E] flex flex-col relative ${isStandaloneLayoutRoute ? '' : 'pb-36 sm:pb-28'}`}>
+      <StadiumStage />
       
       {/* Universal Top Header with Responsive Quick Links & Explore Matrix Drawer */}
       <div className={isStandaloneLayoutRoute ? "fixed top-0 inset-x-0 z-40" : "sticky top-0 z-40"}>

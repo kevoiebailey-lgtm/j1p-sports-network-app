@@ -17,6 +17,7 @@ import { CollapsibleFloatingNav } from './Navigation/CollapsibleFloatingNav';
 import { CreatePublishModal } from './Social/CreatePublishModal';
 import { WalkthroughModal } from './Walkthrough/WalkthroughModal';
 import { Footer } from './Footer';
+import { StadiumStage } from './Common/StadiumStage';
 import { triggerHaptic } from '../lib/haptics';
 
 const SWIPE_TABS = ['home', 'live', 'events', 'gallery', 'athletes', 'social', 'profile'];
@@ -103,28 +104,9 @@ export const AppLayoutShell: React.FC<AppLayoutShellProps> = ({
   const [isScoutBoardOpen, setIsScoutBoardOpen] = useState<boolean>(false);
 
   return (
-    <div className="relative min-h-screen bg-[#F4F4F4] dark:bg-[#140802] text-[#263238] dark:text-white flex flex-col antialiased selection:bg-[#FF6A00] selection:text-white transition-colors duration-300 overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#F4F4F4] dark:bg-[#07090E] text-[#263238] dark:text-white flex flex-col antialiased selection:bg-[#0076FF] selection:text-white transition-colors duration-300 overflow-x-hidden">
       
-      {/* ATMOSPHERIC #FF6A00 DARK STADIUM AMBIENT LIGHT GLOW MESH */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Top-Center Blaze Orange (#FF6A00) Stadium Floodlight Orb */}
-        <div className="absolute -top-36 left-1/2 -translate-x-1/2 w-[700px] h-[550px] bg-[#FF6A00]/20 dark:bg-[#FF6A00]/25 rounded-full blur-[160px]" />
-
-        {/* Top-Left Electric Cyan (#00B8D4) Ambient Orb */}
-        <div className="absolute -top-24 -left-28 w-[500px] h-[500px] bg-[#00B8D4]/15 dark:bg-[#00B8D4]/18 rounded-full blur-[140px]" />
-        
-        {/* Top-Right Blaze Solar (#FF8C00 / #FFC857) Ambient Orb */}
-        <div className="absolute -top-20 -right-20 w-[520px] h-[520px] bg-[#FF6A00]/15 dark:bg-[#FF6A00]/20 rounded-full blur-[150px]" />
-        
-        {/* Middle-Right Cobalt / Electric Blue (#3B82F6) Ambient Orb */}
-        <div className="absolute top-1/3 -right-32 w-[600px] h-[600px] bg-[#3B82F6]/10 dark:bg-[#3B82F6]/12 rounded-full blur-[160px]" />
-
-        {/* Middle-Left Emerald Green (#10B981) Ambient Orb */}
-        <div className="absolute top-1/2 -left-36 w-[520px] h-[520px] bg-[#10B981]/10 dark:bg-[#10B981]/12 rounded-full blur-[150px]" />
-
-        {/* Bottom-Center Intense Blaze Orange (#FF6A00) Ambient Orb */}
-        <div className="absolute -bottom-36 left-1/3 w-[700px] h-[520px] bg-gradient-to-r from-[#FF6A00]/20 via-[#FF8C00]/15 to-[#00B8D4]/15 rounded-full blur-[160px]" />
-      </div>
+      <StadiumStage />
 
       {/* Live Match Score Ticker */}
       <LiveScoreTicker onSelectGame={() => handleTabChange('live')} />

@@ -12,7 +12,7 @@ export const ScoresPage: React.FC = () => {
       <LiveScoresTicker />
       <p className="text-xs text-[#9AA6BD] px-1">
         The pro board is today’s NBA, NFL, MLB, and WNBA slate when the public feed answers. Just1Play games stay in the sections above.
-        {' '}<Link to="/rankings" className="text-[#568BDD]">Athlete index</Link>
+        {' '}<Link to="/rankings" className="text-[#0076FF]">Athlete index</Link>
       </p>
     </div>
   );

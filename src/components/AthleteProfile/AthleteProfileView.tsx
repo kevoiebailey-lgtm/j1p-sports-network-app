@@ -44,6 +44,8 @@ import {
   BarChart2,
   Camera
 } from 'lucide-react';
+import { LightSheet } from '../Common/LightSheet';
+import { LiveStatusPill } from '../Common/LiveStatusPill';
 
 export const AthleteProfileView: React.FC = () => {
   const { profile, role, updateUserProfile, toggleVerification } = useAuth();
@@ -194,24 +196,24 @@ export const AthleteProfileView: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Top Banner / Headline */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#050505] border border-white/10 p-6 sm:p-8 shadow-2xl backdrop-blur-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#E5B868]/5 rounded-full blur-3xl pointer-events-none"></div>
+      {/* Top Banner / Headline — dark scout hero with Lions blue depth */}
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0A1628] via-[#07090E] to-[#101622] border border-[#0076FF]/30 p-6 sm:p-8 shadow-2xl backdrop-blur-2xl j1p-glow-lions">
+        <div className="absolute inset-0 j1p-stage-mesh opacity-60 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#0076FF]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-[#E5B868]/08 rounded-full blur-3xl pointer-events-none" />
         
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-widest bg-[#E5B868] text-black rounded-sm shadow-[0_0_12px_rgba(214,28,36,0.5)]">
+              <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-widest bg-[#0076FF] text-white rounded-sm shadow-[0_0_12px_rgba(0,118,255,0.45)]">
                 VERIFIED ATHLETE PROFILE
               </span>
               <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-widest bg-white/5 text-slate-300 border border-white/10 rounded-sm flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-[#E5B868]" />
+                <ShieldCheck className="w-3 h-3 text-[#7DFFB3]" />
                 D1 ELITE RECRUIT MATRIX
               </span>
               {!canEdit && (
-                <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-widest bg-[#E5B868]/20 text-cyan-300 border border-cyan-500/30 rounded-sm">
-                  READ-ONLY RECRUITER VIEW
-                </span>
+                <LiveStatusPill variant="info" label="READ-ONLY RECRUITER VIEW" pulse={false} />
               )}
             </div>
             <h1 className="text-3xl sm:text-5xl font-black italic tracking-tight text-white uppercase font-sans flex items-center gap-3 flex-wrap">
@@ -522,14 +524,14 @@ export const AthleteProfileView: React.FC = () => {
       {/* MODULAR BENTO GRID LAYOUT */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* LEFT COLUMN: Athlete Vitals & Bio Card (4 cols) */}
+        {/* LEFT COLUMN: Athlete Vitals — light sheet on dark stage (Curry-profile mix) */}
         <div className="lg:col-span-4 space-y-6">
-          <BentoCard
-            title="Athlete Profile & Vitals"
-            icon={<User className="w-5 h-5 text-[#E5B868]" />}
-            glow
-          >
-            <div className="flex flex-col items-center text-center pb-4 border-b border-white/10">
+          <LightSheet className="space-y-4">
+            <div className="flex items-center gap-2 border-b sheet-rule pb-3">
+              <User className="w-5 h-5 text-[#0076FF]" />
+              <h2 className="text-sm font-black uppercase tracking-wide sheet-title">Athlete Profile & Vitals</h2>
+            </div>
+            <div className="flex flex-col items-center text-center pb-4 border-b sheet-rule">
               <div className="relative mb-3 flex flex-col items-center">
                 {canEdit ? (
                   <ProfilePictureUploader
@@ -544,85 +546,85 @@ export const AthleteProfileView: React.FC = () => {
                     <img
                       src={profile.photoURL || profile.avatarUrl || 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400&auto=format&fit=crop&q=80'}
                       alt={profile.displayName}
-                      className="w-28 h-28 rounded-full object-cover border-2 border-[#E5B868] shadow-[0_0_25px_rgba(214,28,36,0.4)]"
+                      className="w-28 h-28 rounded-full object-cover border-2 border-[#0076FF] shadow-[0_0_25px_rgba(0,118,255,0.35)]"
                     />
                   </div>
                 )}
-                <span className="mt-2 px-2.5 py-0.5 text-[9px] font-black uppercase bg-[#E5B868] text-black rounded-full shadow font-sans tracking-wider">
+                <span className="mt-2 px-2.5 py-0.5 text-[9px] font-black uppercase bg-[#0076FF] text-white rounded-full shadow font-sans tracking-wider">
                   {profile.sport}
                 </span>
               </div>
-              <h3 className="text-lg font-black text-white flex items-center justify-center gap-1.5 mt-1">
+              <h3 className="text-lg font-black text-[#0B1220] flex items-center justify-center gap-1.5 mt-1">
                 <span>{profile.displayName}</span>
                 {(profile.isVerified ?? true) && <VerifiedBadge size="sm" />}
               </h3>
-              <p className="text-xs text-slate-400 font-medium">{profile.highSchool} • {profile.state}</p>
+              <p className="text-xs text-[#5B6B7F] font-medium">{profile.highSchool} • {profile.state}</p>
             </div>
 
             {/* Vitals Grid */}
             <div className="grid grid-cols-2 gap-2 my-4">
-              <div className="bg-white/5 p-3 rounded-2xl border border-white/10">
-                <p className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-1">
-                  <Ruler className="w-3 h-3 text-[#E5B868]" /> Height
+              <div className="bg-[#F4F7FB] p-3 rounded-2xl border border-[#0076FF]/15">
+                <p className="text-[10px] font-black text-[#5B6B7F] uppercase flex items-center gap-1">
+                  <Ruler className="w-3 h-3 text-[#0076FF]" /> Height
                 </p>
-                <p className="text-sm font-black text-white font-mono mt-0.5">{profile.height || "6'1\""}</p>
+                <p className="text-sm font-black text-[#0B1220] font-mono mt-0.5">{profile.height || "6'1\""}</p>
               </div>
 
-              <div className="bg-white/5 p-3 rounded-2xl border border-white/10">
-                <p className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-1">
-                  <Weight className="w-3 h-3 text-[#E5B868]" /> Weight
+              <div className="bg-[#F4F7FB] p-3 rounded-2xl border border-[#0076FF]/15">
+                <p className="text-[10px] font-black text-[#5B6B7F] uppercase flex items-center gap-1">
+                  <Weight className="w-3 h-3 text-[#0076FF]" /> Weight
                 </p>
-                <p className="text-sm font-black text-white font-mono mt-0.5">{profile.weight || "180 lbs"}</p>
+                <p className="text-sm font-black text-[#0B1220] font-mono mt-0.5">{profile.weight || "180 lbs"}</p>
               </div>
 
-              <div className="bg-white/5 p-3 rounded-2xl border border-white/10">
-                <p className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-1">
-                  <GraduationCap className="w-3 h-3 text-[#E5B868]" /> Class
+              <div className="bg-[#F4F7FB] p-3 rounded-2xl border border-[#0076FF]/15">
+                <p className="text-[10px] font-black text-[#5B6B7F] uppercase flex items-center gap-1">
+                  <GraduationCap className="w-3 h-3 text-[#0076FF]" /> Class
                 </p>
-                <p className="text-sm font-black text-white font-mono mt-0.5">{profile.gradYear}</p>
+                <p className="text-sm font-black text-[#0B1220] font-mono mt-0.5">{profile.gradYear}</p>
               </div>
 
-              <div className="bg-white/5 p-3 rounded-2xl border border-white/10">
-                <p className="text-[10px] font-black text-slate-400 uppercase flex items-center gap-1">
-                  <Award className="w-3 h-3 text-[#E5B868]" /> GPA
+              <div className="bg-[#F4F7FB] p-3 rounded-2xl border border-[#7DFFB3]/40">
+                <p className="text-[10px] font-black text-[#5B6B7F] uppercase flex items-center gap-1">
+                  <Award className="w-3 h-3 text-emerald-600" /> GPA
                 </p>
-                <p className="text-sm font-black text-[#E5B868] font-mono mt-0.5">{profile.gpa || "3.8"}</p>
+                <p className="text-sm font-black text-emerald-600 font-mono mt-0.5">{profile.gpa || "3.8"}</p>
               </div>
             </div>
 
             {/* Bio text */}
-            <div className="bg-white/5 p-3 rounded-2xl border border-white/10 mb-4">
-              <p className="text-[10px] font-black text-[#E5B868] uppercase mb-1">Scouting Report</p>
-              <p className="text-xs text-slate-300 leading-relaxed italic">
+            <div className="bg-[#F4F7FB] p-3 rounded-2xl border border-[#0076FF]/12 mb-4">
+              <p className="text-[10px] font-black text-[#0076FF] uppercase mb-1">Scouting Report</p>
+              <p className="text-xs text-[#3A4658] leading-relaxed italic">
                 "{profile.bio}"
               </p>
             </div>
 
             {/* Social handles */}
-            <div className="space-y-2 pt-2 border-t border-white/10">
-              <span className="text-[10px] font-bold text-slate-400 uppercase block">Social Media Handles</span>
+            <div className="space-y-2 pt-2 border-t sheet-rule">
+              <span className="text-[10px] font-bold text-[#5B6B7F] uppercase block">Social Media Handles</span>
               <div className="flex flex-wrap gap-2 text-xs font-semibold">
                 {profile.social?.instagram && (
-                  <span className="px-2.5 py-1 bg-white/5 border border-white/10 rounded-full text-slate-300 flex items-center gap-1.5">
-                    <Instagram className="w-3.5 h-3.5 text-slate-300" />
+                  <span className="px-2.5 py-1 bg-[#F4F7FB] border border-[#0076FF]/15 rounded-full text-[#1A2332] flex items-center gap-1.5">
+                    <Instagram className="w-3.5 h-3.5 text-[#5B6B7F]" />
                     {profile.social.instagram}
                   </span>
                 )}
                 {profile.social?.twitter && (
-                  <span className="px-2.5 py-1 bg-white/5 border border-white/10 rounded-full text-slate-300 flex items-center gap-1.5">
-                    <Twitter className="w-3.5 h-3.5 text-sky-400" />
+                  <span className="px-2.5 py-1 bg-[#F4F7FB] border border-[#0076FF]/15 rounded-full text-[#1A2332] flex items-center gap-1.5">
+                    <Twitter className="w-3.5 h-3.5 text-sky-500" />
                     {profile.social.twitter}
                   </span>
                 )}
                 {profile.social?.tiktok && (
-                  <span className="px-2.5 py-1 bg-white/5 border border-white/10 rounded-full text-slate-300 flex items-center gap-1.5">
-                    <Video className="w-3.5 h-3.5 text-[#E5B868]" />
+                  <span className="px-2.5 py-1 bg-[#F4F7FB] border border-[#0076FF]/15 rounded-full text-[#1A2332] flex items-center gap-1.5">
+                    <Video className="w-3.5 h-3.5 text-[#FF6A00]" />
                     {profile.social.tiktok}
                   </span>
                 )}
               </div>
             </div>
-          </BentoCard>
+          </LightSheet>
 
           {/* ATHLETE DIGITAL CHECK-IN QR PASS CARD */}
           <AthleteQrPassCard

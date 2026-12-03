@@ -58,6 +58,9 @@ import {
   SlotC_LeaderboardAd, 
   SlotD_GlobalFixedSponsorBanner 
 } from '../Ads/AdBanner';
+import { LiveStatusPill } from '../Common/LiveStatusPill';
+import { LightSheet } from '../Common/LightSheet';
+import { StadiumStage } from '../Common/StadiumStage';
 
 interface HomeDashboardViewProps {
   onNavigateTab: (tab: MainTab) => void;
@@ -143,24 +146,19 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen bg-transparent text-[#263238] dark:text-white font-sans selection:bg-[#FF6A00] selection:text-white overflow-hidden pb-36 space-y-6 transition-colors">
+    <div className="relative min-h-screen bg-transparent text-[#263238] dark:text-white font-sans selection:bg-[#0076FF] selection:text-white overflow-hidden pb-36 space-y-6 transition-colors">
       
-      {/* ATMOSPHERIC PRO STADIUM LIGHTING GLOW */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/4 w-[600px] h-[400px] bg-[#00B8D4]/15 dark:bg-[#00B8D4]/20 rounded-full blur-[140px]" />
-        <div className="absolute top-1/3 -right-40 w-[500px] h-[500px] bg-[#EC4899]/10 dark:bg-[#EC4899]/15 rounded-full blur-[150px]" />
-        <div className="absolute bottom-1/4 -left-32 w-[500px] h-[500px] bg-[#FF6A00]/10 dark:bg-[#FF6A00]/15 rounded-full blur-[160px]" />
-      </div>
+      <StadiumStage />
 
       {/* TOP LIVE SCORE TICKER RIBBON - Frosted Glass with Neon Statuses */}
-      <section className="relative z-20 w-full frosted-glass border-b border-white/15 dark:border-white/10 shadow-lg">
+      <section className="relative z-20 w-full frosted-glass border-b border-[#0076FF]/25 shadow-lg j1p-glow-lions">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 shrink-0">
             <span className="flex h-2.5 w-2.5 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00B8D4] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#00B8D4] shadow-[0_0_10px_rgba(0,184,212,0.8)]"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0076FF] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#0076FF] shadow-[0_0_10px_rgba(0,118,255,0.8)]"></span>
             </span>
-            <span className="text-[11px] font-black tracking-widest text-[#00B8D4] uppercase font-mono">
+            <span className="text-[11px] font-black tracking-widest text-[#7EB6FF] uppercase font-mono">
               PRO LIVE SCORES
             </span>
           </div>
@@ -171,7 +169,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
               <div
                 key={match.id}
                 onClick={() => onNavigateTab('events')}
-                className="flex items-center gap-3 px-3 py-1.5 rounded-xl clear-glass hover:border-[#00B8D4] transition-all cursor-pointer shrink-0 text-xs font-mono group hover:glow-cyan"
+                className="flex items-center gap-3 px-3 py-1.5 rounded-xl clear-glass hover:border-[#0076FF] transition-all cursor-pointer shrink-0 text-xs font-mono group hover:shadow-glow-lions"
               >
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
@@ -184,22 +182,10 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                   </div>
                 </div>
 
-                <div className="border-l border-white/15 dark:border-white/10 pl-2 text-right">
-                  {match.status === 'LIVE' && (
-                    <span className="text-[9px] bg-rose-500/20 text-rose-500 border border-rose-500/40 px-1.5 py-0.5 rounded font-black animate-pulse shadow-[0_0_10px_rgba(244,63,94,0.3)]">
-                      LIVE
-                    </span>
-                  )}
-                  {match.status === 'FINAL' && (
-                    <span className="text-[9px] bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded font-bold shadow-[0_0_10px_rgba(16,185,129,0.2)]">
-                      FINAL
-                    </span>
-                  )}
-                  {match.status === 'UPCOMING' && (
-                    <span className="text-[9px] bg-amber-500/20 text-amber-500 border border-amber-500/40 px-1.5 py-0.5 rounded font-bold shadow-[0_0_10px_rgba(245,158,11,0.2)]">
-                      6 PM
-                    </span>
-                  )}
+                <div className="border-l border-white/15 dark:border-white/10 pl-2 text-right space-y-0.5">
+                  {match.status === 'LIVE' && <LiveStatusPill variant="live" />}
+                  {match.status === 'FINAL' && <LiveStatusPill variant="final" />}
+                  {match.status === 'UPCOMING' && <LiveStatusPill variant="upcoming" label="6 PM" pulse={false} />}
                   <div className="text-[9px] text-slate-400 mt-0.5">{match.period}</div>
                 </div>
               </div>
@@ -208,7 +194,7 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
 
           <button
             onClick={() => onNavigateTab('events')}
-            className="hidden md:flex items-center gap-1 text-[11px] font-mono font-bold text-[#00B8D4] hover:text-[#00E5FF] uppercase transition-colors shrink-0 cursor-pointer"
+            className="hidden md:flex items-center gap-1 text-[11px] font-mono font-bold text-[#7EB6FF] hover:text-white uppercase transition-colors shrink-0 cursor-pointer"
           >
             <span>Brackets</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -291,32 +277,30 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           
           {/* LEFT 66% (lg:col-span-8): PRIMETIME FEATURED SHOWCASE */}
-          <div className="lg:col-span-8 frosted-glass border border-white/20 dark:border-white/15 hover:border-[#00B8D4] rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between min-h-[380px] group shadow-xl transition-all glow-cyan">
+          <div className="lg:col-span-8 j1p-media-card border border-[#0076FF]/30 hover:border-[#0076FF]/55 rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between min-h-[380px] group shadow-xl transition-all j1p-glow-lions">
             <div 
-              className="absolute inset-0 bg-cover bg-center opacity-30 group-hover:scale-105 transition-transform duration-700 pointer-events-none" 
+              className="absolute inset-0 bg-cover bg-center opacity-40 group-hover:scale-105 transition-transform duration-700 pointer-events-none z-0" 
               style={{ backgroundImage: `url(https://images.unsplash.com/photo-1546519638-68e109498ffc?w=1000&auto=format&fit=crop&q=80)` }} 
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/80 dark:from-[#1E282D]/95 dark:via-[#263238]/85 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07090E] via-[#07090E]/75 to-[#0076FF]/15 pointer-events-none z-[1]" />
 
             {/* Top Card Info & Sponsor Badge */}
             <div className="relative z-10 space-y-3">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="clear-glass text-[#00B8D4] text-[10px] font-mono font-black px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_12px_rgba(0,184,212,0.25)] border border-[#00B8D4]/40">
-                  <Zap className="w-3 h-3 text-[#00B8D4] fill-[#00B8D4]" />
+                <span className="clear-glass text-[#7EB6FF] text-[10px] font-mono font-black px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_12px_rgba(0,118,255,0.25)] border border-[#0076FF]/40">
+                  <Zap className="w-3 h-3 text-[#0076FF] fill-[#0076FF]" />
                   <span>Sponsored by Gatorade</span>
                 </span>
-                <span className="bg-rose-600 text-white border border-rose-300/40 text-[10px] font-mono font-black px-2.5 py-0.5 rounded-full uppercase animate-pulse flex items-center gap-1 shadow-[0_0_15px_rgba(225,29,72,0.5)]">
-                  <Radio className="w-3 h-3 text-white" /> 4K STREAM • LIVE
-                </span>
-                <span className="clear-glass text-[#EC4899] text-[10px] font-mono font-black px-2.5 py-0.5 rounded-full uppercase border border-[#EC4899]/40 shadow-[0_0_12px_rgba(236,72,153,0.25)]">
+                <LiveStatusPill variant="live" label="4K STREAM • LIVE" />
+                <span className="clear-glass text-[#FFC857] text-[10px] font-mono font-black px-2.5 py-0.5 rounded-full uppercase border border-[#FFC857]/40">
                   SEMIFINALS
                 </span>
               </div>
 
-              <h3 className="text-2xl sm:text-4xl font-black italic uppercase tracking-wide text-[#263238] dark:text-white mt-1 leading-tight">
+              <h3 className="text-2xl sm:text-4xl font-black italic uppercase tracking-wide text-white mt-1 leading-tight drop-shadow-lg">
                 NJ Scholars 17U vs. PSA Cardinals
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-lg leading-relaxed font-sans">
+              <p className="text-xs sm:text-sm text-slate-200/90 max-w-lg leading-relaxed font-sans">
                 Tri-State Championship Finals • Live 4K Showcase with Real-Time Pro Analytics & Recruiter Scout Tracking.
               </p>
             </div>
@@ -352,12 +336,12 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
             </div>
           </div>
 
-          {/* RIGHT 33% (lg:col-span-4): FEATURED PROSPECT SPOTLIGHT - FROSTED GLASS & MULTI-COLOR ACCENTS */}
-          <div className="lg:col-span-4 frosted-glass border border-white/20 dark:border-white/15 hover:border-[#EC4899] rounded-3xl p-5 flex flex-col justify-between shadow-xl transition-all glow-pink">
+          {/* RIGHT 33% (lg:col-span-4): FEATURED PROSPECT — light sheet on dark stage */}
+          <LightSheet className="lg:col-span-4 flex flex-col justify-between shadow-xl transition-all hover:border-[#0076FF]/35">
             <div>
-              <div className="flex justify-between items-start border-b border-white/15 dark:border-white/10 pb-3 mb-3">
-                <span className="text-xs font-bold text-[#EC4899] font-mono tracking-wider">FEATURED PROSPECT</span>
-                <span className="clear-glass text-[#EC4899] text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-[#EC4899]/40 shadow-[0_0_10px_rgba(236,72,153,0.3)]">
+              <div className="flex justify-between items-start border-b sheet-rule pb-3 mb-3">
+                <span className="text-xs font-bold text-[#0076FF] font-mono tracking-wider">FEATURED PROSPECT</span>
+                <span className="bg-[#0076FF]/10 text-[#0076FF] text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-[#0076FF]/25">
                   CLASS OF 2026
                 </span>
               </div>
@@ -366,49 +350,49 @@ export const HomeDashboardView: React.FC<HomeDashboardViewProps> = ({
                 <img 
                   src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop&q=80" 
                   alt="Jayden Carter"
-                  className="w-14 h-14 rounded-2xl object-cover border-2 border-[#EC4899] shadow-[0_0_15px_rgba(236,72,153,0.4)]"
+                  className="w-14 h-14 rounded-2xl object-cover border-2 border-[#0076FF] shadow-[0_0_15px_rgba(0,118,255,0.35)]"
                 />
                 <div>
-                  <h4 className="text-base font-black uppercase text-[#263238] dark:text-white flex items-center gap-1.5">
+                  <h4 className="text-base font-black uppercase text-[#0B1220] flex items-center gap-1.5">
                     <span>Jayden Carter</span>
                     <VerifiedBadge size="sm" />
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-300 font-mono">Point Guard • Nexus Prep</p>
-                  <span className="text-[10px] text-emerald-500 dark:text-emerald-400 font-mono font-bold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <p className="text-xs text-[#5B6B7F] font-mono">Point Guard • Nexus Prep</p>
+                  <span className="text-[10px] text-emerald-600 font-mono font-bold flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     NCAA Eligible (3.8 GPA)
                   </span>
                 </div>
               </div>
 
-              {/* Stat Metric Grid - Clear Glass Tiles with Vibrant Accent Colors */}
+              {/* Stat Metric Grid on light sheet */}
               <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
-                <div className="clear-glass p-3 rounded-2xl border border-[#FF6A00]/30 text-center shadow-xs hover:border-[#FF6A00] transition-colors">
-                  <span className="text-[10px] text-slate-400 block font-mono">SCORING AVG</span>
-                  <span className="text-lg font-black text-[#FF6A00]">28.4 <span className="text-[10px] font-normal text-slate-400">PPG</span></span>
+                <div className="bg-[#F4F7FB] p-3 rounded-2xl border border-[#FF6A00]/25 text-center hover:border-[#FF6A00] transition-colors">
+                  <span className="text-[10px] text-[#5B6B7F] block font-mono">SCORING AVG</span>
+                  <span className="text-lg font-black text-[#FF6A00]">28.4 <span className="text-[10px] font-normal text-[#5B6B7F]">PPG</span></span>
                 </div>
-                <div className="clear-glass p-3 rounded-2xl border border-[#00B8D4]/30 text-center shadow-xs hover:border-[#00B8D4] transition-colors">
-                  <span className="text-[10px] text-slate-400 block font-mono">40-YD DASH</span>
-                  <span className="text-lg font-black text-[#00B8D4]">4.42s</span>
+                <div className="bg-[#F4F7FB] p-3 rounded-2xl border border-[#0076FF]/25 text-center hover:border-[#0076FF] transition-colors">
+                  <span className="text-[10px] text-[#5B6B7F] block font-mono">40-YD DASH</span>
+                  <span className="text-lg font-black text-[#0076FF]">4.42s</span>
                 </div>
-                <div className="clear-glass p-3 rounded-2xl border border-[#3B82F6]/30 text-center shadow-xs hover:border-[#3B82F6] transition-colors">
-                  <span className="text-[10px] text-slate-400 block font-mono">PASSER RATING</span>
-                  <span className="text-lg font-black text-[#3B82F6]">128.5</span>
+                <div className="bg-[#F4F7FB] p-3 rounded-2xl border border-[#00B8D4]/25 text-center hover:border-[#00B8D4] transition-colors">
+                  <span className="text-[10px] text-[#5B6B7F] block font-mono">PASSER RATING</span>
+                  <span className="text-lg font-black text-[#00B8D4]">128.5</span>
                 </div>
-                <div className="clear-glass p-3 rounded-2xl border border-[#10B981]/30 text-center shadow-xs hover:border-[#10B981] transition-colors">
-                  <span className="text-[10px] text-slate-400 block font-mono">VERIFIED GPA</span>
-                  <span className="text-lg font-black text-emerald-500 dark:text-emerald-400">3.80</span>
+                <div className="bg-[#F4F7FB] p-3 rounded-2xl border border-[#7DFFB3]/40 text-center hover:border-[#10B981] transition-colors">
+                  <span className="text-[10px] text-[#5B6B7F] block font-mono">VERIFIED GPA</span>
+                  <span className="text-lg font-black text-emerald-600">3.80</span>
                 </div>
               </div>
             </div>
 
             <button 
               onClick={() => onNavigateTab('athletes')}
-              className="w-full mt-4 bg-gradient-to-r from-[#EC4899] to-[#F43F5E] hover:brightness-110 text-white font-black py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer transition-all flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(236,72,153,0.4)] border border-pink-300/30"
+              className="w-full mt-4 bg-gradient-to-r from-[#0076FF] to-[#00B8D4] hover:brightness-110 text-white font-black py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer transition-all flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(0,118,255,0.35)] border border-[#7EB6FF]/40"
             >
               <span>Launch Recruiter Matrix &rarr;</span>
             </button>
-          </div>
+          </LightSheet>
 
         </section>
 

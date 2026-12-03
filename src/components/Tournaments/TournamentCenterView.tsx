@@ -38,6 +38,7 @@ import { SportType, TournamentMode, UniversalScheduleItem } from '../../types/to
 import { LiveScoresTicker } from '../LiveScoresTicker';
 import { Skeleton } from '../Common/SkeletonLoader';
 import { GlassPanel } from '../Common/GlassPanel';
+import { LiveStatusPill } from '../Common/LiveStatusPill';
 import { PrintableBracketModal } from './PrintableBracketModal';
 import { MatchCallDispatchModal } from './MatchCallDispatchModal';
 import { GameDayRosterPrintModal } from '../Roster/GameDayRosterPrintModal';
@@ -297,21 +298,14 @@ export const TournamentCenterView: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#00B8D4]/20 border border-[#00B8D4]/50 text-[#00B8D4] text-[10px] font-black tracking-wider uppercase font-mono">
-                ENGINE V2.8 ACTIVE
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-[#FF6A00]/20 text-[#FF6A00] text-[10px] font-black uppercase font-mono">
-                MULTI-SPORT CERTIFIED
-              </span>
+              <LiveStatusPill variant="info" label="ENGINE V2.8 ACTIVE" pulse={false} />
+              <LiveStatusPill variant="upcoming" label="MULTI-SPORT CERTIFIED" pulse={false} />
               {activeTournamentTitle && (
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[10px] font-black uppercase font-mono flex items-center gap-1.5 shadow-sm">
-                  <Trophy className="w-3 h-3 text-emerald-400" />
-                  <span>{activeTournamentTitle}</span>
-                </span>
+                <LiveStatusPill variant="live" label={activeTournamentTitle} />
               )}
             </div>
             <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
-              <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-[#00B8D4] shrink-0" />
+              <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-[#0076FF] shrink-0" />
               <span>Multi-Sport Tournament Control Center</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
