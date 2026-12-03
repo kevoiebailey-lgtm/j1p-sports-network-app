@@ -73,7 +73,11 @@ export const AthleteHomeTab: React.FC = () => {
               <h1 className="text-lg sm:text-xl font-black text-white tracking-tight">
                 {profile?.displayName || athlete.displayName}
               </h1>
-              <LiveStatusPill variant="info" label={`#${athlete.jerseyNumber}`} pulse={false} />
+              <LiveStatusPill
+                variant="info"
+                label={String(athlete.jerseyNumber || '').startsWith('#') ? String(athlete.jerseyNumber) : `#${athlete.jerseyNumber}`}
+                pulse={false}
+              />
             </div>
             <p className="text-xs text-slate-400 font-medium">
               {athlete.position} • {athlete.teamName} ({athlete.school})
