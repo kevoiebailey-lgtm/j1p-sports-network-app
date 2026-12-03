@@ -7,9 +7,7 @@ import {
   LogOut, 
   ChevronDown, 
   Search, 
-  RefreshCw, 
   Lock,
-  Sparkles
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthRole, normalizeRole } from '../../hooks/useAuthRole';
@@ -18,8 +16,6 @@ import { AuthModal } from '../Auth/AuthModal';
 import { AppMatrixDrawer } from './AppMatrixDrawer';
 import { DirectMessageBadge } from './DirectMessageBadge';
 import { UserRole, UserDoc } from '../../types/platform';
-import { BrandLogo } from '../Common/BrandLogo';
-import { useLogo } from '../../context/LogoContext';
 import { useApp } from '../../context/AppContext';
 import { LogoSwitcherModal } from './LogoSwitcherModal';
 import { LiveGamesBolt } from '../LiveGames/LiveGamesSheet';
@@ -32,7 +28,6 @@ export const UniversalHeader: React.FC = () => {
   const { user, profile, role, isLoading, isRoleLoading, isAdmin, switchRole, signOut: authSignOut } = useAuth();
   const { userDoc, roleLocked } = useAuthRole();
   const { primaryTabs, isTabActive, preloadTab } = usePrimaryNavigation();
-  const { openLogoSwitcher } = useLogo();
   const { openSearch } = useApp();
   
   const [isMatrixDrawerOpen, setIsMatrixDrawerOpen] = useState(false);
@@ -89,27 +84,21 @@ export const UniversalHeader: React.FC = () => {
 
   return (
     <>
-      <header id="universal-header" className="pt-[env(safe-area-inset-top)] sticky top-0 z-40 bg-[#0B1220]/88 backdrop-blur-md border-b border-[#568BDD]/20 px-3 sm:px-6 py-2">
+      <header id="universal-header" className="pt-[env(safe-area-inset-top)] sticky top-0 z-40 bg-[#0B1220]/88 backdrop-blur-md border-b border-[#0076FF]/25 px-3 sm:px-6 py-2">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 h-12 sm:h-14">
           
-          {/* Left: Brand Logo & Quick Style Switcher */}
+          {/* Left: Text wordmark only (no crest graphic) */}
           <div className="flex items-center gap-1.5 sm:gap-2 select-none min-h-[36px] sm:min-h-[44px] shrink-0 min-w-0">
             <LiveGamesBolt />
-            <div 
-              onClick={() => navigate('/')}
-              className="flex items-center shrink-0 min-w-0 cursor-pointer group"
-            >
-              <BrandLogo size="sm" showBadge={true} allowSwitch={true} />
-            </div>
-
-            {/* Quick Logo Style Switcher Button (Desktop only to conserve mobile width) */}
             <button
               type="button"
-              onClick={openLogoSwitcher}
-              className="hidden sm:inline-flex p-1.5 rounded-lg bg-slate-800/80 hover:bg-[#FF6A00]/20 text-slate-400 hover:text-[#FF6A00] border border-slate-700/60 transition-all cursor-pointer shrink-0"
-              title="Switch logo style"
+              onClick={() => navigate('/')}
+              className="flex items-center shrink-0 min-w-0 cursor-pointer group"
+              aria-label="Just1Play home"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <span className="font-black italic tracking-tight uppercase text-white font-sans text-base sm:text-lg group-hover:text-[#0076FF] transition-colors drop-shadow-[0_0_12px_rgba(0,118,255,0.35)] whitespace-nowrap">
+                JUST<span className="text-[#FF6A00]">1</span>PLAY<span className="text-[#7DFFB3]">.</span>
+              </span>
             </button>
           </div>
 
