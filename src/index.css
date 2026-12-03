@@ -25,6 +25,9 @@
   --studio-white: #F4F4F4;   /* Crisp Studio Light Canvas */
   --electric-cyan: #00B8D4;  /* Peacock / Cyber Aqua Live Broadcast & Tech */
   --electric-cyan-hover: #00E5FF;
+  --lions-blue: #0076FF;     /* Desk / brand primary (AGENTS.md) */
+  --lions-blue-soft: #568BDD; /* Legacy desk edge — keep for gradual migration */
+  --lime-signal: #7DFFB3;    /* Neon lime accent */
   
   --primary-accent: #FF6A00;
   --primary-accent-hover: #E05D00;
@@ -34,6 +37,8 @@
   --accent-orange: #FF6A00;
   --accent-gold: #FFC857;
   --accent-green: #10B981;
+  --accent-lions: #0076FF;
+  --accent-lime: #7DFFB3;
 
   /* Light Theme (Studio Crisp Platinum) */
   --canvas-bg: #F4F4F4;
@@ -150,10 +155,10 @@ html.dark, body.dark {
   background-color: #07090E;
   color: #F4F7FB;
   background-image:
-    radial-gradient(ellipse 85% 48% at 50% -12%, rgba(86, 139, 221, 0.28), transparent 62%),
+    radial-gradient(ellipse 85% 48% at 50% -12%, rgba(0, 118, 255, 0.26), transparent 62%),
     radial-gradient(ellipse 36% 28% at 100% 0%, rgba(4, 13, 64, 0.65), transparent 70%),
-    radial-gradient(ellipse 28% 22% at 0% 100%, rgba(0, 240, 208, 0.07), transparent 68%),
-    radial-gradient(ellipse 24% 18% at 100% 100%, rgba(255, 106, 0, 0.06), transparent 70%),
+    radial-gradient(ellipse 28% 22% at 0% 100%, rgba(125, 255, 179, 0.07), transparent 68%),
+    radial-gradient(ellipse 24% 18% at 100% 100%, rgba(255, 106, 0, 0.07), transparent 70%),
     linear-gradient(180deg, #121a30 0%, #07090E 48%, #0c1528 100%);
   background-attachment: fixed;
 }
@@ -440,11 +445,129 @@ html.light ::-webkit-scrollbar-thumb:hover {
 
 /* Specular Hairline Surface System (Task 55) */
 .j1p-card,
-.j1p-surface {
+.j1p-surface,
+.desk-panel {
   background: linear-gradient(180deg, rgba(24, 33, 52, 0.96) 0%, rgba(12, 16, 28, 0.96) 100%);
-  border: 1px solid rgba(86, 139, 221, 0.24);
+  border: 1px solid rgba(0, 118, 255, 0.28);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   border-radius: 1rem;
+}
+
+/* Premium stadium stage: mesh + carbon grain over dark shell */
+.j1p-stage-mesh {
+  background-image:
+    linear-gradient(rgba(0, 118, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 118, 255, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75), transparent 78%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75), transparent 78%);
+}
+
+.j1p-stage-noise::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: soft-light;
+  z-index: 0;
+}
+
+/* Light content sheet — NFL/Curry mixed-theme panel on dark stage */
+.j1p-light-sheet {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3F6FA 100%);
+  color: #1A2332;
+  border: 1px solid rgba(0, 118, 255, 0.12);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 18px 40px -24px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+.j1p-light-sheet h1,
+.j1p-light-sheet h2,
+.j1p-light-sheet h3,
+.j1p-light-sheet .sheet-title {
+  color: #0B1220;
+}
+
+.j1p-light-sheet .sheet-muted {
+  color: #5B6B7F;
+}
+
+.j1p-light-sheet .sheet-rule {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+/* Photo / media card with broadcast gradient read overlay */
+.j1p-media-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #101622;
+  box-shadow: 0 16px 36px -20px rgba(0, 0, 0, 0.65);
+}
+
+.j1p-media-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 35%, rgba(7, 9, 14, 0.88) 100%);
+  z-index: 1;
+}
+
+.j1p-media-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Shared LIVE / status pill */
+.j1p-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  line-height: 1.2;
+}
+
+.j1p-live-pill--live {
+  color: #fff;
+  background: rgba(255, 51, 75, 0.22);
+  border: 1px solid rgba(255, 51, 75, 0.55);
+  box-shadow: 0 0 14px rgba(255, 51, 75, 0.35);
+}
+
+.j1p-live-pill--final {
+  color: #7DFFB3;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(125, 255, 179, 0.35);
+}
+
+.j1p-live-pill--upcoming,
+.j1p-live-pill--open {
+  color: #FFC857;
+  background: rgba(255, 200, 87, 0.14);
+  border: 1px solid rgba(255, 200, 87, 0.4);
+}
+
+.j1p-live-pill--info {
+  color: #7EB6FF;
+  background: rgba(0, 118, 255, 0.16);
+  border: 1px solid rgba(0, 118, 255, 0.4);
+}
+
+.j1p-glow-lions {
+  box-shadow: 0 0 28px -8px rgba(0, 118, 255, 0.4);
 }
 
 .j1p-specular {

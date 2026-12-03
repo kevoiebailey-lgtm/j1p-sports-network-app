@@ -49,6 +49,7 @@ import { notificationService } from '../../services/notificationService';
 import { triggerGuestActionGate } from '../Auth/GuestActionGateModal';
 import { GraphicsPromoBanner } from '../PlayCard/GraphicsPromoBanner';
 import { GraphicStudioModal } from '../PlayCard/GraphicStudioModal';
+import { LiveStatusPill } from '../Common/LiveStatusPill';
 
 export interface UnifiedLockerPost {
   id: string;
@@ -469,27 +470,25 @@ export const LockerRoomView: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#090D16] text-[#F4F4F4] font-sans pb-40">
+    <div className="w-full min-h-screen bg-transparent text-[#F4F4F4] font-sans pb-40 relative">
       
       {/* Top Header Bar */}
-      <div className="border-b border-[#24324F] bg-[#090D16]/90 backdrop-blur-md sticky top-0 z-20 px-4 py-3">
+      <div className="border-b border-[#0076FF]/25 bg-[#07090E]/90 backdrop-blur-md sticky top-0 z-20 px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(`/dashboard/${canonicalRole}`)}
-              className="p-2 rounded-xl bg-[#1A2234] hover:bg-[#24324F] border border-[#24324F] text-slate-300 hover:text-white transition-all cursor-pointer"
+              className="p-2 rounded-xl bg-[#1A2234] hover:bg-[#24324F] border border-[#0076FF]/30 text-slate-300 hover:text-white transition-all cursor-pointer"
               title="Back to Dashboard"
             >
-              <ArrowLeft className="w-4 h-4 text-[#00B8D4]" />
+              <ArrowLeft className="w-4 h-4 text-[#0076FF]" />
             </button>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-black uppercase tracking-wider text-white">
                   The Wall
                 </h1>
-                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#00F0D0]/15 border border-[#00F0D0]/40 text-[#00F0D0] text-[10px] font-bold uppercase tracking-wider font-mono shadow-[0_0_10px_rgba(0,240,208,0.2)]">
-                  <Flame className="w-3 h-3 animate-pulse" /> Live
-                </span>
+                <LiveStatusPill variant="live" label="LIVE" />
               </div>
               <p className="text-[11px] text-slate-400">
                 Locker Room Social Feed • Member highlights & scouting film
@@ -530,14 +529,14 @@ export const LockerRoomView: React.FC = () => {
         {/* Futuristic Athlete Graphic & Play Card Studio Promo Banner */}
         <GraphicsPromoBanner onOpenStudio={() => setIsGraphicStudioOpen(true)} />
 
-        {/* 1. Publisher Form with Direct Upload Pipeline */}
-        <div className="bg-[#18181b] border border-[#27272a] rounded-2xl p-4 sm:p-5 shadow-xl">
+        {/* 1. Publisher Form — elevated desk panel */}
+        <div className="desk-panel j1p-surface border-[#0076FF]/30 p-4 sm:p-5 shadow-xl">
           <div className="flex items-center gap-3 mb-3">
             <img
               src={profile?.avatarUrl || currentUser?.photoURL || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
               alt="Your avatar"
               referrerPolicy="no-referrer"
-              className="w-10 h-10 rounded-full object-cover border border-[#24324F]"
+              className="w-10 h-10 rounded-full object-cover border border-[#0076FF]/40"
             />
             <div>
               <span className="text-sm font-bold text-white block">
@@ -759,7 +758,7 @@ export const LockerRoomView: React.FC = () => {
                 <article
                   key={post.id}
                   id={`post-${post.id}`}
-                  className="bg-[#18181b] rounded-2xl border border-[#27272a] hover:border-[#3f3f46] p-4 sm:p-5 space-y-3.5 transition-all shadow-lg"
+                  className="desk-panel j1p-surface rounded-2xl border border-[#0076FF]/25 hover:border-[#0076FF]/50 p-4 sm:p-5 space-y-3.5 transition-all shadow-lg"
                 >
                   {/* Post Header */}
                   <div className="flex items-center justify-between">

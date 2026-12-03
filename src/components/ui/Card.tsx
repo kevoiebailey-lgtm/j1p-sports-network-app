@@ -1,27 +1,32 @@
 import React, { forwardRef } from 'react';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-  glow?: 'teal' | 'orange' | 'cyan' | 'none';
+  glow?: 'teal' | 'orange' | 'cyan' | 'lions' | 'none';
   interactive?: boolean;
+  /** Mixed-theme light sheet variant for premium data panels */
+  sheet?: boolean;
 }
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ className = '', glow = 'none', interactive = false, children, ...props }, ref) => {
+  ({ className = '', glow = 'none', interactive = false, sheet = false, children, ...props }, ref) => {
     const glowClasses = {
       teal: 'j1p-glow-teal',
       orange: 'shadow-[0_0_30px_-8px_rgba(255,106,0,0.35)]',
       cyan: 'shadow-[0_0_30px_-8px_rgba(0,184,212,0.35)]',
+      lions: 'j1p-glow-lions',
       none: '',
     }[glow];
 
     const interactiveClasses = interactive
-      ? 'cursor-pointer select-none transition-all duration-150 active:scale-[0.97] hover:border-white/20 hover:bg-[#12151C]'
+      ? sheet
+        ? 'cursor-pointer select-none transition-all duration-150 active:scale-[0.97] hover:border-[#0076FF]/35'
+        : 'cursor-pointer select-none transition-all duration-150 active:scale-[0.97] hover:border-white/20 hover:bg-[#12151C]'
       : '';
 
     return (
       <div
         ref={ref}
-        className={`j1p-card relative overflow-hidden ${glowClasses} ${interactiveClasses} ${className}`}
+        className={`${sheet ? 'j1p-light-sheet' : 'j1p-card desk-panel'} relative overflow-hidden ${glowClasses} ${interactiveClasses} ${className}`}
         {...props}
       >
         {children}

@@ -6,6 +6,8 @@ import { useAuth } from '../../context/AuthContext';
 import { LiveGame } from '../../types';
 import { inferLevel, IndexLevel } from '../../lib/athleteIndex';
 import { isQuotaError, markFirestoreQuotaExceeded } from '../../lib/firestoreQuotaGuard';
+import { LightSheet } from '../Common/LightSheet';
+import { LiveStatusPill } from '../Common/LiveStatusPill';
 
 interface BoardRow {
   id: string;
@@ -203,25 +205,41 @@ export const Just1PlayScoreboard: React.FC = () => {
     }
   };
 
-  const renderRow = (row: BoardRow) => {
+  const statusVariant = (status: string) => {
+    if (/live|halftime/i.test(status)) return 'live' as const;
+    if (/final|complete/i.test(status)) return 'final' as const;
+    return 'upcoming' as const;
+  };
+
+  const renderRow = (row: BoardRow, onLight = false) => {
     const hasScore = row.homeScore !== null || row.awayScore !== null;
     const pins = row.matchup ? [row.away, row.home] : [row.title];
     return (
-      <article key={row.id} className="rounded-xl bg-[#101722] border border-white/10 px-3 py-3">
+      <article
+        key={row.id}
+        className={`rounded-xl px-3 py-3 border ${
+          onLight
+            ? 'bg-white border-[#0076FF]/12 shadow-sm'
+            : 'bg-[#101722] border-white/10'
+        }`}
+      >
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-wide text-[#568BDD] font-semibold">
-              {row.sport} · {row.level} · {row.status}
+            <div className={`flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wide font-semibold ${onLight ? 'text-[#0076FF]' : 'text-[#7EB6FF]'}`}>
+              <span>{row.sport} · {row.level}</span>
+              <LiveStatusPill variant={statusVariant(row.status)} label={row.status} pulse={/live/i.test(row.status)} />
             </div>
-            <div className="mt-1 text-sm text-white font-medium truncate">
-              {row.matchup ? <>{row.away} <span className="text-[#9AA6BD]">at</span> {row.home}</> : row.title}
+            <div className={`mt-1 text-sm font-medium truncate ${onLight ? 'text-[#0B1220]' : 'text-white'}`}>
+              {row.matchup ? <>{row.away} <span className={onLight ? 'text-[#5B6B7F]' : 'text-[#9AA6BD]'}>at</span> {row.home}</> : row.title}
             </div>
-            {row.detail && <div className="text-[11px] text-[#9AA6BD] truncate mt-0.5">{row.detail}</div>}
+            {row.detail && (
+              <div className={`text-[11px] truncate mt-0.5 ${onLight ? 'text-[#5B6B7F]' : 'text-[#9AA6BD]'}`}>{row.detail}</div>
+            )}
           </div>
           <div className="text-right shrink-0">
             {hasScore && (
-              <div className="text-base font-semibold text-white tabular-nums">
-                {row.awayScore ?? '–'}<span className="text-[#9AA6BD] mx-1">–</span>{row.homeScore ?? '–'}
+              <div className={`text-base font-semibold tabular-nums ${onLight ? 'text-[#0B1220]' : 'text-white'}`}>
+                {row.awayScore ?? '–'}<span className={`mx-1 ${onLight ? 'text-[#5B6B7F]' : 'text-[#9AA6BD]'}`}>–</span>{row.homeScore ?? '–'}
               </div>
             )}
             <div className="mt-1 flex justify-end gap-1">
@@ -230,7 +248,7 @@ export const Just1PlayScoreboard: React.FC = () => {
                   key={name}
                   type="button"
                   onClick={() => toggleFollow(name)}
-                  className="inline-flex items-center gap-1 text-[10px] text-[#9AA6BD] hover:text-white cursor-pointer"
+                  className={`inline-flex items-center gap-1 text-[10px] cursor-pointer ${onLight ? 'text-[#5B6B7F] hover:text-[#0B1220]' : 'text-[#9AA6BD] hover:text-white'}`}
                   aria-label={followed.includes(name) ? `Unpin ${name}` : `Follow ${name}`}
                 >
                   <Pin className={`w-3 h-3 ${followed.includes(name) ? 'text-[#FF6A00]' : ''}`} />
@@ -244,10 +262,10 @@ export const Just1PlayScoreboard: React.FC = () => {
   };
 
   return (
-    <section className="j1p-surface rounded-2xl p-4 sm:p-5 space-y-5">
+    <section className="desk-panel j1p-surface rounded-2xl border border-[#0076FF]/30 p-4 sm:p-5 space-y-5 j1p-glow-lions">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[#568BDD] font-semibold">Just1Play</p>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#7EB6FF] font-semibold">Just1Play</p>
           <h1 className="text-xl font-semibold text-white">Scores</h1>
         </div>
         <div className="flex gap-1.5 overflow-x-auto">
@@ -256,7 +274,7 @@ export const Just1PlayScoreboard: React.FC = () => {
               key={item}
               type="button"
               onClick={() => setSport(item)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap ${sport === item ? 'bg-[#568BDD] text-[#07101C]' : 'bg-[#101722] text-[#9AA6BD] border border-white/10'}`}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap ${sport === item ? 'bg-[#0076FF] text-white shadow-glow-lions' : 'bg-[#101722] text-[#9AA6BD] border border-white/10'}`}
             >
               {item}
             </button>
@@ -264,34 +282,36 @@ export const Just1PlayScoreboard: React.FC = () => {
         </div>
       </header>
 
-      <div>
-        <h2 className="text-sm font-semibold text-white mb-2">Following</h2>
+      <LightSheet compact className="space-y-3">
+        <h2 className="text-sm font-semibold sheet-title mb-2">Following</h2>
         {followed.length === 0 ? (
-          <p className="text-sm text-[#9AA6BD]">Pin a team or event to keep it here. High school, college, and club teams all use the same pin.</p>
+          <p className="text-sm sheet-muted">Pin a team or event to keep it here. High school, college, and club teams all use the same pin.</p>
         ) : followedRows.length === 0 ? (
-          <p className="text-sm text-[#9AA6BD]">None of your followed teams are on the board for this sport.</p>
+          <p className="text-sm sheet-muted">None of your followed teams are on the board for this sport.</p>
         ) : (
-          <div className="space-y-2">{followedRows.map(renderRow)}</div>
+          <div className="space-y-2">{followedRows.map((row) => renderRow(row, true))}</div>
         )}
-      </div>
+      </LightSheet>
 
-      <div>
-        <h2 className="text-sm font-semibold text-white mb-2 flex items-center gap-1.5"><Star className="w-3.5 h-3.5 text-[#FF6A00]" /> Top events</h2>
+      <LightSheet compact className="space-y-3">
+        <h2 className="text-sm font-semibold sheet-title mb-2 flex items-center gap-1.5">
+          <Star className="w-3.5 h-3.5 text-[#FF6A00]" /> Top events
+        </h2>
         {top.length === 0 ? (
-          <p className="text-sm text-[#9AA6BD]">No featured or live Just1Play events right now.</p>
+          <p className="text-sm sheet-muted">No featured or live Just1Play events right now.</p>
         ) : (
-          <div className="space-y-2">{top.map(renderRow)}</div>
+          <div className="space-y-2">{top.map((row) => renderRow(row, true))}</div>
         )}
-      </div>
+      </LightSheet>
 
       {LEVELS.map((level) => {
         const group = visible.filter((row) => row.level === level);
         if (group.length === 0) return null;
         return (
-          <div key={level}>
-            <h2 className="text-sm font-semibold text-white mb-2">{level}</h2>
-            <div className="space-y-2">{group.map(renderRow)}</div>
-          </div>
+          <LightSheet key={level} compact className="space-y-3">
+            <h2 className="text-sm font-semibold sheet-title mb-2">{level}</h2>
+            <div className="space-y-2">{group.map((row) => renderRow(row, true))}</div>
+          </LightSheet>
         );
       })}
 
